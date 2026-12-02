@@ -4,6 +4,8 @@ import { AssistantAction, AssistantResponse } from "../src/assistant/types";
 import { scopeState, readableProfile } from "../src/assistant/context";
 import { createFoodService, FoodService } from "./foods";
 import { COACH_INSTRUCTIONS, COACH_TOOL_CATALOG, executeCoachTool } from './coach-tools';
+import {COACH_PERSONALITY}from'./coach-personality';
+import {retrieveEvidence,COACH_POLICY}from'../src/domain/coach-evidence';
 import {
   executeFoodTool,
   FOOD_INSTRUCTIONS,
@@ -50,7 +52,7 @@ function contextSummary(ctx: ToolContext) {
     pid = s.activeProfileId;
   return {
     date: ctx.today,
-    profile: readableProfile(s.profiles[0]),
+    profile: (()=>{const p=readableProfile(s.profiles[0]);return {id:p.id,name:p.name,goal:p.goal,coach:p.coach,gym:p.gym};})(),
     routines: s.routines.map((r) => ({
       id: r.id,
       name: r.name,
@@ -60,6 +62,7 @@ function contextSummary(ctx: ToolContext) {
         name: e.name,
         sets: e.sets,
         range: [e.minReps, e.maxReps],
+        initialWeight:e.initialWeight,increment:e.increment,targetRir:e.targetRir,equipment:e.equipment,
       })),
     })),
     activeWorkout: s.activeSessions[pid] ?? null,
@@ -141,6 +144,11 @@ export async function runAgent(
     ...history,
   ];
   const actions: AssistantAction[] = [];
+  if(input.mode==='coach') {
+    const evidence=retrieveEvidence(input.messages.filter(m=>m.role==='user').at(-1)?.text??'');
+    messages.push({role:'system',content:JSON.stringify({style:COACH_PERSONALITY[state.profiles[0].coach?.tone??'gentle'],policy:COACH_POLICY,evidence,instructions:'Citas: usá solo las fuentes incluidas; no inventes URLs. Si no hay evidencia relevante, reconocé el límite. Para consejos personalizados consultá inspect_training. No prescribas dieta. Nunca apliques cambios automáticamente.'})});
+    if(evidence.length) actions.push({id:`${input.requestId}-evidence`,tool:'coach_evidence',label:'Fuentes para esta consulta',status:'read',evidenceIds:evidence.map(e=>e.id)});
+  }
   const started = Date.now();
   let inputTokens = 0, outputTokens = 0, meteredCalls = 0;
   const executed = new Map<string, unknown>();
