@@ -23,6 +23,7 @@ export const changeSetSchema = z.object({
     .max(500),
 });
 export const forecastSchema = z.object({
+  loadLabel:z.string().max(150).optional(),
   exerciseId: z.string(),
   exercise: z.string(),
   routine: z.string(),

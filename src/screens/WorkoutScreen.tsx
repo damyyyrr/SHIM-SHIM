@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import {loadLabel,equipmentGuidance}from'../domain/equipment-training';
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useApp } from '../data/AppContext';
 import { Session, numberLabel } from '../domain/types';
@@ -144,7 +145,7 @@ export function WorkoutScreen({
       />
     );
   const item = session.exercises[Math.min(index, session.exercises.length - 1)];
-  const previous = lastPerformance(state.sessions, profile.id, item.exercise.id);
+  const previous = lastPerformance(state.sessions, profile.id, item.exercise);
   const suggestion = suggestProgression(item.exercise, previous);
   const doneCount = completedSets(session);
   const totalSets = session.exercises.reduce((sum, e) => sum + e.sets.length, 0);
@@ -224,7 +225,7 @@ export function WorkoutScreen({
           <Icon name="time-outline" size={16} color={c.muted} />
           <T muted style={{ fontSize: 12, flex: 1 }}>
             {previous
-              ? `Última vez: ${numberLabel(previous.sets.find((set) => set.done)!.weight)} kg · ${previous.sets
+              ? `Última vez: ${numberLabel(previous.sets.find((set) => set.done)!.weight)} ${loadLabel(item.exercise)} · ${previous.sets
                   .filter((set) => set.done)
                   .map((set) => set.reps)
                   .join(' / ')} reps`
@@ -235,11 +236,12 @@ export function WorkoutScreen({
           <View style={shared.row}>
             <Icon name="trending-up-outline" size={18} color={c.green} />
             <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-              Hoy: {numberLabel(suggestion.weight)} kg · {suggestion.reps.join(' / ')}
+              Hoy: {numberLabel(suggestion.weight)} {loadLabel(item.exercise)} · {suggestion.reps.join(' / ')}
             </T>
           </View>
           <T style={{ fontSize: 12, lineHeight: 18, color: c.green }}>{suggestion.reason}</T>
         </View>
+        {item.exercise.equipment && <T muted style={{fontSize:12}}>{equipmentGuidance(item.exercise)}</T>}
         {item.exercise.notes ? (
           <T muted style={{ fontSize: 12 }}>
             {item.exercise.notes}
@@ -251,7 +253,7 @@ export function WorkoutScreen({
               <T style={{ color: c.muted, fontFamily: f.bold, fontSize: 12 }}>{si + 1}</T>
             </View>
             <NumberField
-              label={`Kg · serie ${si + 1}`}
+              label={`${loadLabel(item.exercise)} · ${si + 1}`}
               value={set.weight}
               onChange={(weight) => updateSet(index, si, { weight, done: false })}
             />

@@ -1,5 +1,6 @@
 import { AppState, Exercise, Routine, Session } from "../domain/types";
 import { suggestProgression } from "../domain/training";
+import {sameEquipment,loadLabel}from'../domain/equipment-training';
 import { Forecast } from "./types";
 
 function median(values: number[]) {
@@ -22,7 +23,7 @@ export function forecastExercise(
         s.finishedAt &&
         s.exercises.some(
           (e) =>
-            e.exercise.id === exercise.id && e.sets.some((set) => set.done),
+            e.exercise.id === exercise.id && sameEquipment(e.exercise,exercise) && e.sets.some((set) => set.done),
         ),
     )
     .sort((a, b) => Date.parse(a.finishedAt!) - Date.parse(b.finishedAt!));
@@ -115,6 +116,7 @@ export function forecastExercise(
   if (!ownHistory.length && history.length)
     explanation = `Estos datos son de ejemplo, no tu rendimiento real. ${explanation}`;
   return {
+    loadLabel:loadLabel(exercise),
     exerciseId: exercise.id,
     exercise: exercise.name,
     routine: routine.name,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {equipmentLinkSchema}from'../domain/equipment-training';
 import { usageSchema } from '../assistant/usage';
 import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
@@ -14,6 +15,7 @@ const nutrition = z.object({
 });
 const exercise = z
   .object({
+    equipment: equipmentLinkSchema.optional(),
     id: z.string().min(1),
     name: z.string().min(1).max(150),
     sets: z.number().int().min(1).max(12),

@@ -41,7 +41,7 @@ export function HomeScreen({
   const suggestion = first
     ? suggestProgression(
         first,
-        lastPerformance(state.sessions, profile.id, first.id),
+        lastPerformance(state.sessions, profile.id, first),
       )
     : undefined;
   const weekly = thisWeekSessions(state.sessions, profile.id);

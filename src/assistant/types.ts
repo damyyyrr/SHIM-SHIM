@@ -18,6 +18,7 @@ export type ClientEffect = {
   target?: string;
 };
 export type Forecast = {
+  loadLabel?: string;
   exerciseId: string;
   exercise: string;
   routine: string;

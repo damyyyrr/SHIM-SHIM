@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {equipmentLinkSchema}from'../domain/equipment-training';
 import { AppState, Exercise, Routine, Session, id } from "../domain/types";
 import {
   completedSets,
@@ -49,6 +50,7 @@ const nutrition = z
   })
   .strict();
 const exerciseFields = {
+  equipment: equipmentLinkSchema.optional(),
   name: text(),
   sets: number(1, 12).int(),
   minReps: number(1, 100).int(),

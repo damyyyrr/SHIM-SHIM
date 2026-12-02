@@ -25,6 +25,7 @@ export type Profile = {
   nutritionTargets: Nutrition;
 };
 export type Exercise = {
+  equipment?: import('./equipment-training').EquipmentLink;
   id: string;
   name: string;
   sets: number;
