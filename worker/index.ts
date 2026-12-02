@@ -2,6 +2,7 @@ import { createProvider, ProviderConfig } from "../server/provider";
 import { runAgent } from "../server/agent";
 import { assistantRequestSchema } from "../server/request";
 import { parseState } from "../src/data/schema";
+import{mediaRoute,MediaError,MediaConfig}from'../server/media';
 import {
   createFoodService,
   FoodConfig,
@@ -27,7 +28,7 @@ const json = (value: unknown, status = 200) =>
 export default {
   async fetch(
     request: Request,
-    env: ProviderConfig & FoodConfig,
+    env: ProviderConfig & FoodConfig & MediaConfig,
   ): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
@@ -37,6 +38,9 @@ export default {
       const origin = request.headers.get("origin");
       if (origin && origin !== url.origin)
         return json({ error: "Origen no permitido." }, 403);
+      if(url.pathname.startsWith('/api/media/')&&request.method==='POST'){
+        try{if(!request.headers.get('content-type')?.includes('application/json'))throw new MediaError('Se requiere JSON.',415);if(Number(request.headers.get('content-length'))>7_000_000)throw new MediaError('Archivo demasiado grande.',413);const reader=request.body?.getReader();if(!reader)throw new MediaError('Falta el archivo.');let size=0;const chunks:Uint8Array[]=[];while(true){const{value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>7_000_000){await reader.cancel();throw new MediaError('Archivo demasiado grande.',413);}chunks.push(value);}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}return json(await mediaRoute(url.pathname,JSON.parse(new TextDecoder().decode(bytes)),env,identity,request.signal));}catch(e){return json({error:e instanceof MediaError?e.message:'No pudimos procesar el archivo. Revisá el formato y probá de nuevo.'},e instanceof MediaError?e.status:400);}
+      }
       if (url.pathname.startsWith("/api/foods/") && request.method === "GET") {
         try {
           foods ??= createFoodService(env);
