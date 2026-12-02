@@ -24,6 +24,7 @@ import { Badge, Icon, shared, T } from "../ui/components";
 import { Pet } from "../ui/Pet";
 import { colors as c, fonts as f } from "../ui/theme";
 import { Destination } from "./HomeScreen";
+import{FoodDictation}from'./FoodDictation';
 
 const prompts = [
   {
@@ -453,6 +454,7 @@ export function CompanionScreen({
               />
             </Pressable>
           </View>
+          {mode==='food'&&<FoodDictation disabled={busy} onText={text=>{setDraft(text);input.current?.focus();}}/>}
           <View style={s.shortcuts}>
             {[
               {
