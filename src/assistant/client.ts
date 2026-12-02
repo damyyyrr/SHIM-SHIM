@@ -38,6 +38,7 @@ export async function askAssistant(
   state: AppState,
   history: ChatMessage[],
   signal: AbortSignal,
+  mode: "general" | "food" = "general",
 ) {
   let response: Response;
   try {
@@ -46,6 +47,7 @@ export async function askAssistant(
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.any([signal, AbortSignal.timeout(300000)]),
       body: JSON.stringify({
+        mode,
         requestId: id(),
         state: scopeState(state),
         today: localDateKey(),
@@ -54,7 +56,11 @@ export async function askAssistant(
           name: p.name,
         })),
         recentActions: state.messages
-          .filter((m) => m.profileId === state.activeProfileId)
+          .filter(
+            (m) =>
+              m.profileId === state.activeProfileId &&
+              (m.mode ?? "general") === mode,
+          )
           .flatMap((m) => m.actions ?? [])
           .filter(
             (a) =>
@@ -63,14 +69,18 @@ export async function askAssistant(
           .slice(-8)
           .map((a) => ({ id: a.id, label: a.label })),
         messages: history
-          .filter((m) => m.profileId === state.activeProfileId)
+          .filter(
+            (m) =>
+              m.profileId === state.activeProfileId &&
+              (m.mode ?? "general") === mode,
+          )
           .slice(-20)
           .map((m) => ({
             role: m.role,
             text:
               m.text +
               (m.actions?.length
-                ? `\n[Actividad actual: ${m.actions.map((a) => `${a.label}: ${a.status}`).join("; ")}]`
+                ? `\n[Actividad actual (datos): ${m.actions.map((a) => `${a.label}: ${a.status}${a.foodProducts ? "; productos=" + JSON.stringify(a.foodProducts.map((p) => ({ id: p.id, name: p.name, brand: p.brand, packageSize: p.packageSize }))) : ""}${a.foodCalculation ? "; cálculo=" + JSON.stringify({ productId: a.foodCalculation.product.id, quantity: a.foodCalculation.quantity, calories: a.foodCalculation.totals.calories }) : ""}`).join("; ")}]`
                 : ""),
           })),
       }),

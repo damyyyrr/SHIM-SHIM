@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { foodProductSchema, foodSnapshotSchema } from "../domain/food";
 export const changeSetSchema = z.object({
   id: z.string(),
   profileId: z.string(),
@@ -40,6 +41,8 @@ export const forecastSchema = z.object({
   conditions: z.array(z.string()),
 });
 export const assistantActionSchema = z.object({
+  foodProducts: z.array(foodProductSchema).max(10).optional(),
+  foodCalculation: foodSnapshotSchema.optional(),
   id: z.string(),
   tool: z.string(),
   label: z.string().max(500),
@@ -54,6 +57,7 @@ export const assistantActionSchema = z.object({
   forecasts: z.array(forecastSchema).optional(),
 });
 export const assistantResponseSchema = z.object({
+  mode: z.enum(["general", "food"]).optional(),
   text: z.string().max(20000),
   actions: z.array(assistantActionSchema).max(40),
   model: z.string(),

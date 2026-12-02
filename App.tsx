@@ -233,7 +233,8 @@ function Shell() {
         <T muted>Preparando tu espacio…</T>
       </View>
     );
-  const assistantPage = page === "home" || page === "mimo";
+  const assistantPage =
+    page === "home" || page === "mimo" || page === "food-chat";
   const currentPage = assistantPage
     ? "home"
     : page === "workout"
@@ -413,7 +414,7 @@ function Shell() {
         )}
         {assistantPage ? (
           <View
-            key={profile.id}
+            key={profile.id + page}
             style={{
               flex: 1,
               minHeight: 0,
@@ -421,6 +422,7 @@ function Shell() {
             }}
           >
             <CompanionScreen
+              mode={page === "food-chat" ? "food" : "general"}
               navigate={navigate}
               onEffect={handleAssistantEffect}
             />
@@ -451,7 +453,10 @@ function Shell() {
                 />
               )}
               {page === "meals" && (
-                <MealsScreen onTargets={() => setProfileOpen(true)} />
+                <MealsScreen
+                  onTargets={() => setProfileOpen(true)}
+                  onAssistant={() => navigate("food-chat")}
+                />
               )}
               {page === "progress" && <ProgressScreen />}
               <View style={s.footer}>

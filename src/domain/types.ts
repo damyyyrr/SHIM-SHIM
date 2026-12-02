@@ -74,6 +74,7 @@ export type MealEntry = {
   portions: number;
 };
 export type ChatMessage = {
+  mode?: "general" | "food";
   id: string;
   profileId: string;
   role: "user" | "assistant";

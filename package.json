@@ -40,6 +40,7 @@
     "ai": "node --import tsx server/index.ts",
     "test:ai": "node --import tsx scripts/smoke-ai.ts",
     "test:foods": "node --import tsx scripts/smoke-foods.ts",
+    "test:food-chat": "node --import tsx scripts/smoke-food-chat.ts",
     "build:hosted": "npm run export:preview && node scripts/build-hosted.mjs"
   },
   "private": true

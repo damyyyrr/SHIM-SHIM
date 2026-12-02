@@ -10,6 +10,8 @@ Los perfiles y registros se guardan en este dispositivo: `localStorage` en web y
 
 ## Conversar con Mimo
 
+En **Comidas → Registrar con Mimo** hay un modo dedicado a alimentos: busca productos, calcula porciones, registra y corrige cantidades con fuente visible. Si falta el tamaño del paquete pregunta antes de guardar; las estimaciones quedan como propuestas. Ver [datos y fuentes](docs/food-data.md) y [flujo de comidas](docs/food-chat.md). La nueva navegación Hoy/Comidas/Entrenamiento se implementa por separado en el issue #6.
+
 - «Según mi rutina, ¿cuándo podría subir el peso?» consulta las progresiones y muestra el cálculo por ejercicio.
 - «Cambiá el descanso de press banca a 120 segundos» modifica el ejercicio y muestra lo aplicado.
 - «Empezá mi rutina de torso», «Registrá la primera serie de banca: 60 kilos, 10 repeticiones, RIR 2» y «Terminá el entrenamiento» manejan una sesión real.

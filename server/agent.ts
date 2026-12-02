@@ -2,6 +2,20 @@ import { AppState, ChatMessage } from "../src/domain/types";
 import { ToolContext, executeTool, TOOL_CATALOG } from "../src/assistant/tools";
 import { AssistantAction, AssistantResponse } from "../src/assistant/types";
 import { scopeState } from "../src/assistant/context";
+import { createFoodService, FoodService } from "./foods";
+import {
+  executeFoodTool,
+  FOOD_INSTRUCTIONS,
+  FOOD_TOOL_CATALOG,
+} from "./food-tools";
+export type ToolCatalog = {
+  type: "function";
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+}[];
 
 export type ModelMessage = {
   role: "system" | "user" | "assistant" | "tool";
@@ -16,7 +30,7 @@ export type ModelMessage = {
 export type ChatModel = (
   messages: ModelMessage[],
   signal?: AbortSignal,
-  options?: { allowTools: boolean },
+  options?: { allowTools: boolean; tools?: ToolCatalog },
 ) => Promise<ModelMessage>;
 
 const INSTRUCTIONS = `Sos Mimo, el asistente de SHIM-SHIM. Conversá en español rioplatense, con naturalidad y claridad. Sos el modo principal de manejar toda la app.
@@ -91,6 +105,7 @@ function conciseOutput(value: unknown) {
 }
 export async function runAgent(
   input: {
+    mode?: "general" | "food";
     state: AppState;
     messages: Pick<ChatMessage, "role" | "text">[];
     today: string;
@@ -101,6 +116,7 @@ export async function runAgent(
   model: ChatModel,
   modelName: string,
   signal?: AbortSignal,
+  foods: FoodService = createFoodService(),
 ): Promise<AssistantResponse> {
   let state = scopeState(input.state);
   const ctx = (): ToolContext => ({
@@ -118,7 +134,7 @@ export async function runAgent(
   const messages: ModelMessage[] = [
     {
       role: "system",
-      content: `${INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(contextSummary(ctx()))}`,
+      content: `${input.mode === "food" ? FOOD_INSTRUCTIONS : INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(input.mode === "food" ? { date: input.today, profileName: state.profiles[0].name } : contextSummary(ctx()))}`,
     },
     ...history,
   ];
@@ -127,7 +143,10 @@ export async function runAgent(
   let allowTools = true;
   for (let round = 0; round < 6; round++) {
     signal?.throwIfAborted();
-    const reply = await model(messages, signal, { allowTools });
+    const reply = await model(messages, signal, {
+      allowTools,
+      tools: input.mode === "food" ? FOOD_TOOL_CATALOG : TOOL_CATALOG,
+    });
     const cleanText = (reply.content ?? "")
       .replace(/<think>[\s\S]*?<\/think>/g, "")
       .trim();
@@ -137,6 +156,7 @@ export async function runAgent(
           "El modelo no devolvió una respuesta. Probá de nuevo o cambiá el modelo en Conexión.",
         );
       return {
+        ...(input.mode ? { mode: input.mode } : {}),
         text: cleanText,
         actions,
         model: modelName,
@@ -158,7 +178,16 @@ export async function runAgent(
             throw new Error(
               "Demasiados cambios en un turno. Terminá con los que ya preparaste.",
             );
-          const result = executeTool(name, argumentsForTool, ctx());
+          const result =
+            input.mode === "food"
+              ? await executeFoodTool(
+                  name,
+                  argumentsForTool,
+                  ctx(),
+                  foods,
+                  signal,
+                )
+              : executeTool(name, argumentsForTool, ctx());
           state = result.state;
           output = result.output;
           if (result.action) actions.push(result.action);
@@ -184,10 +213,20 @@ export async function runAgent(
     }
     allowTools =
       hadToolError ||
+      (input.mode === "food" && !actions.some((a) => a.change)) ||
+      (input.mode === "food" &&
+        reply.tool_calls.some(
+          (call) => call.function.name === "get_food_product",
+        )) ||
       reply.tool_calls.some(
         (call) => call.function.arguments._continue !== false,
       );
     if (!hadToolError) {
+      if (input.mode === "food")
+        messages.push({
+          role: "system",
+          content: `ACTIVIDAD VERIFICADA POR LA APP: ${actions.filter((a) => a.change && a.status === "applied").length} cambios aplicados y ${actions.filter((a) => a.status === "pending").length} propuestas pendientes. Las consultas de fichas y cálculos NO registran comidas. Si el usuario pidió registrar o corregir y aún no hay cambio aplicado/propuesto, falta llamar record_food; las herramientas siguen disponibles. Si pidió solo información o falta aclarar una cantidad, respondé sin escribir.`,
+        });
       messages.push({
         role: "system",
         content:
