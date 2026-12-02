@@ -26,6 +26,7 @@ import {
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
 import { FoodLibrary } from "./FoodLibrary";
+import{BarcodeFood}from'./BarcodeFood';
 
 export function MealsScreen({
   onTargets,
@@ -200,6 +201,7 @@ export function MealsScreen({
           {target.calories ? "Editar mis objetivos" : "Definir mis objetivos"}
         </Button>
       </Card>
+      <BarcodeFood date={date} />
       <FoodLibrary date={date} />
       <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
       {!entries.length ? (
