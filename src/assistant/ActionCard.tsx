@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, Linking } from "react-native";
+import {COACH_EVIDENCE}from'../domain/coach-evidence';
 import { useApp } from "../data/AppContext";
 import { AssistantAction, ChangeSet, Forecast } from "./types";
 import { numberLabel, MealEntry } from "../domain/types";
@@ -227,6 +228,7 @@ export function ActionCard({
   const { applyAssistantAction, dismissAssistantAction, undoAssistantAction } =
     useApp();
   const [error, setError] = useState("");
+  if(action.evidenceIds) return <View style={{gap:12,padding:15,borderRadius:16,backgroundColor:c.lilacSoft}}><T style={{fontFamily:f.bold}}>En qué nos apoyamos</T>{action.evidenceIds.map(key=>{const e=COACH_EVIDENCE.find(e=>e.id===key);return e?<View key={key} style={{gap:5}}><T style={{fontFamily:f.bold}}>{e.title}</T><T style={{fontSize:12}}>{e.claim}</T><T muted style={{fontSize:11}}>{e.limitations}</T><Button variant="ghost" onPress={()=>void Linking.openURL(e.url)}>{e.authors} · {e.publishedAt?.slice(0,4)??'sin fecha'}</Button></View>:null;})}</View>;
   if (action.foodProducts || action.foodCalculation)
     return (
       <FoodCards

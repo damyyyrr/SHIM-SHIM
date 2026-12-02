@@ -38,6 +38,7 @@ export type Forecast = {
   conditions: string[];
 };
 export type AssistantAction = {
+  evidenceIds?: string[];
   foodProducts?: FoodProduct[];
   foodCalculation?: FoodSnapshot;
   id: string;

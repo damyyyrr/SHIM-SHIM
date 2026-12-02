@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { usageSchema } from './usage';
+import {COACH_EVIDENCE}from'../domain/coach-evidence';
 import { foodProductSchema, foodSnapshotSchema } from "../domain/food";
 export const changeSetSchema = z.object({
   id: z.string(),
@@ -43,6 +44,7 @@ export const forecastSchema = z.object({
   conditions: z.array(z.string()),
 });
 export const assistantActionSchema = z.object({
+  evidenceIds:z.array(z.string().refine(v=>COACH_EVIDENCE.some(e=>e.id===v))).max(6).optional(),
   foodProducts: z.array(foodProductSchema).max(10).optional(),
   foodCalculation: foodSnapshotSchema.optional(),
   id: z.string(),
