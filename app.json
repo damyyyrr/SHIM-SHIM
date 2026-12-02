@@ -23,6 +23,13 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-font", "expo-sqlite", "expo-sharing"]
+    "plugins": [
+      "expo-font",
+      "expo-sqlite",
+      "expo-sharing",
+      ["expo-camera", {"cameraPermission":"Usamos la cámara para leer códigos de alimentos."}],
+      ["expo-image-picker", {"photosPermission":"Elegí una etiqueta o una comida para revisarla con Mimo.","cameraPermission":"Tomá una foto de la etiqueta o del plato para revisarla."}],
+      ["expo-audio", {"microphonePermission":"Usamos el micrófono solo cuando elegís dictar una comida.","enableBackgroundRecording":false,"enableBackgroundPlayback":false}]
+    ]
   }
 }
