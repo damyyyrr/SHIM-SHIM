@@ -1,6 +1,7 @@
 import type { AssistantAction } from "../assistant/types";
 import type { FoodSnapshot } from "./food";
 import type { GymCatalog } from "./gym";
+import type { FoodTemplate } from "./food-library";
 export type Goal =
   | "muscle"
   | "fat-loss"
@@ -15,6 +16,7 @@ export type Nutrition = {
   fat: number;
 };
 export type Profile = {
+  foodLibrary?: FoodTemplate[];
   gym?: GymCatalog;
   id: string;
   name: string;
@@ -66,6 +68,7 @@ export type Session = {
   sample?: boolean;
 };
 export type MealEntry = {
+  template?: FoodTemplate;
   food?: FoodSnapshot;
   id: string;
   profileId: string;

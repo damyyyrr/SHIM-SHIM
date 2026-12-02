@@ -3,6 +3,7 @@ import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
 import { foodSnapshotSchema, validateFoodMeal } from "../domain/food";
 import { gymCatalogSchema } from "../domain/gym";
+import { foodLibrarySchema, foodTemplateSchema } from "../domain/food-library";
 const finite = z.number().finite();
 const nutrition = z.object({
   calories: finite.min(0).max(20000),
@@ -67,6 +68,7 @@ const stateSchema = z.object({
     .array(
       z.object({
         gym: gymCatalogSchema.optional(),
+        foodLibrary: foodLibrarySchema.optional(),
         id: z.string().min(1),
         name: z.string().min(1).max(60),
         goal: z.enum([
@@ -98,6 +100,7 @@ const stateSchema = z.object({
   meals: z.array(
     z.object({
       food: foodSnapshotSchema.optional(),
+      template: foodTemplateSchema.optional(),
       id: z.string().min(1),
       profileId: z.string().min(1),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
