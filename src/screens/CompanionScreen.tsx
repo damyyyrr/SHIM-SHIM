@@ -381,6 +381,7 @@ export function CompanionScreen({
                   ))}
                 </View>
               )}
+              {message.usage && <T muted style={{fontSize:10,marginTop:10}}>{message.usage.calls} llamadas · {message.usage.inputTokens===null?'tokens no informados':`${message.usage.inputTokens} entrada / ${message.usage.outputTokens} salida`} · {(message.usage.latencyMs/1000).toFixed(1)} s</T>}
             </View>
           ))}
           {busy && (

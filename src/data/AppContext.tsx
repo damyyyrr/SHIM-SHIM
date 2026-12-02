@@ -170,6 +170,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             role: "assistant" as const,
             text: response.text.slice(0, 10000),
             actions: response.actions,
+            usage: response.usage,
           },
         ].slice(-200),
       });

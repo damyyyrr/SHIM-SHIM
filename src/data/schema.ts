@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { usageSchema } from '../assistant/usage';
 import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
 import { foodSnapshotSchema, validateFoodMeal } from "../domain/food";
@@ -113,6 +114,7 @@ const stateSchema = z.object({
   messages: z.array(
     z.object({
       mode: z.enum(["general", "food", "coach"]).optional(),
+      usage: usageSchema.optional(),
       id: z.string(),
       profileId: z.string(),
       role: z.enum(["user", "assistant"]),

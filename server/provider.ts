@@ -1,4 +1,5 @@
 import { ModelMessage, ChatModel, TOOL_CATALOG } from "./agent";
+import { providerLimitMessage } from '../src/assistant/usage';
 
 export type ProviderConfig = {
   AI_PROVIDER?: string;
@@ -153,6 +154,7 @@ export function createProvider(
           .clone()
           .json()
           .catch(() => ({}))) as any;
+        if(/day|daily|TPD|RPD/i.test(error.error?.message??'')) break;
         if (/request too large/i.test(error.error?.message ?? ""))
           throw new Error(
             "El contexto de esta consulta supera el límite del plan gratuito. Pedime revisar un ejercicio o una parte del plan por vez.",
@@ -180,22 +182,17 @@ export function createProvider(
         `No pude obtener una respuesta de ${provider === "groq" ? "Groq" : "Ollama"}. No apliqué cambios.`,
       );
     }
-    if (response.status === 429)
-      throw new Error(
-        "Llegamos al límite temporal de la cuota gratuita de IA. Esperá un minuto y probá de nuevo. No apliqué cambios ni cambié a un plan pago.",
-      );
-    if (!response.ok)
-      throw new Error(
-        response.status === 401
-          ? "La clave del proveedor no es válida. Revisá la configuración del servidor."
-          : `El proveedor no pudo completar la consulta (${response.status}). No apliqué cambios.`,
-      );
+    if (!response.ok) {
+      const failure=await response.json().catch(()=>({})) as any;
+      throw new Error(providerLimitMessage(response.status,failure.error?.message??'',response.headers.get('retry-after')));
+    }
     const data = (await response.json()) as any;
     const raw = provider === "groq" ? data.choices?.[0]?.message : data.message;
     if (!raw) throw new Error("El proveedor no devolvió una respuesta válida.");
     const result: ModelMessage = {
       role: "assistant",
       content: raw.content ?? "",
+      ...(data.usage?{usage:{inputTokens:data.usage.prompt_tokens??0,outputTokens:data.usage.completion_tokens??0}}:provider==='ollama'&&data.prompt_eval_count!==undefined?{usage:{inputTokens:data.prompt_eval_count,outputTokens:data.eval_count??0}}:{}),
     };
     if (raw.tool_calls?.length)
       result.tool_calls = raw.tool_calls.map((call: any) => ({
