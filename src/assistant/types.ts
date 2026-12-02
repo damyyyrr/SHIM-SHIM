@@ -48,7 +48,7 @@ export type AssistantAction = {
   forecasts?: Forecast[];
 };
 export type AssistantResponse = {
-  mode?: "general" | "food";
+  mode?: "general" | "food" | "coach";
   text: string;
   actions: AssistantAction[];
   model: string;

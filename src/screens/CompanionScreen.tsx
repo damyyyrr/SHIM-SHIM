@@ -35,8 +35,8 @@ const prompts = [
   {
     icon: "barbell-outline" as const,
     title: "Entrenemos juntos",
-    detail: "Guiame y registrá mis series",
-    text: "Quiero entrenar. Revisá mis rutinas y ayudame a empezar la sesión y registrar las series por acá.",
+    detail: "Revisemos cómo viene mi entrenamiento",
+    text: "Revisá mi rutina y mi historial real. ¿En qué debería concentrarme en la próxima sesión?",
   },
   {
     icon: "create-outline" as const,
@@ -90,11 +90,11 @@ function AssistantText({ text }: { text: string }) {
 export function CompanionScreen({
   navigate,
   onEffect,
-  mode = "general",
+  mode = "coach",
 }: {
   navigate: (page: Destination) => void;
   onEffect: (effect: ClientEffect) => Promise<void>;
-  mode?: "general" | "food";
+  mode?: "general" | "food" | "coach";
 }) {
   const { state, profile, addMessages, commitAssistantTurn } = useApp();
   const [draft, setDraft] = useState(""),

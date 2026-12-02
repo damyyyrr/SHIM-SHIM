@@ -3,6 +3,7 @@ import { ToolContext, executeTool, TOOL_CATALOG } from "../src/assistant/tools";
 import { AssistantAction, AssistantResponse } from "../src/assistant/types";
 import { scopeState, readableProfile } from "../src/assistant/context";
 import { createFoodService, FoodService } from "./foods";
+import { COACH_INSTRUCTIONS, COACH_TOOL_CATALOG, executeCoachTool } from './coach-tools';
 import {
   executeFoodTool,
   FOOD_INSTRUCTIONS,
@@ -105,7 +106,7 @@ function conciseOutput(value: unknown) {
 }
 export async function runAgent(
   input: {
-    mode?: "general" | "food";
+    mode?: "general" | "food" | "coach";
     state: AppState;
     messages: Pick<ChatMessage, "role" | "text">[];
     today: string;
@@ -134,7 +135,7 @@ export async function runAgent(
   const messages: ModelMessage[] = [
     {
       role: "system",
-      content: `${input.mode === "food" ? FOOD_INSTRUCTIONS : INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(input.mode === "food" ? { date: input.today, profileName: state.profiles[0].name } : contextSummary(ctx()))}`,
+      content: `${input.mode === "food" ? FOOD_INSTRUCTIONS : input.mode === 'coach' ? COACH_INSTRUCTIONS : INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(input.mode === "food" ? { date: input.today, profileName: state.profiles[0].name } : contextSummary(ctx()))}`,
     },
     ...history,
   ];
@@ -145,7 +146,7 @@ export async function runAgent(
     signal?.throwIfAborted();
     const reply = await model(messages, signal, {
       allowTools,
-      tools: input.mode === "food" ? FOOD_TOOL_CATALOG : TOOL_CATALOG,
+      tools: input.mode === "food" ? FOOD_TOOL_CATALOG : input.mode === 'coach' ? COACH_TOOL_CATALOG : TOOL_CATALOG,
     });
     const cleanText = (reply.content ?? "")
       .replace(/<think>[\s\S]*?<\/think>/g, "")
@@ -187,7 +188,7 @@ export async function runAgent(
                   foods,
                   signal,
                 )
-              : executeTool(name, argumentsForTool, ctx());
+              : input.mode === 'coach' ? executeCoachTool(name, argumentsForTool, ctx()) : executeTool(name, argumentsForTool, ctx());
           state = result.state;
           output = result.output;
           if (result.action) actions.push(result.action);

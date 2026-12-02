@@ -38,7 +38,7 @@ export async function askAssistant(
   state: AppState,
   history: ChatMessage[],
   signal: AbortSignal,
-  mode: "general" | "food" = "general",
+  mode: "general" | "food" | "coach" = "general",
 ) {
   let response: Response;
   try {

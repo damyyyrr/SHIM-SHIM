@@ -57,7 +57,7 @@ export const assistantActionSchema = z.object({
   forecasts: z.array(forecastSchema).optional(),
 });
 export const assistantResponseSchema = z.object({
-  mode: z.enum(["general", "food"]).optional(),
+  mode: z.enum(["general", "food", "coach"]).optional(),
   text: z.string().max(20000),
   actions: z.array(assistantActionSchema).max(40),
   model: z.string(),
