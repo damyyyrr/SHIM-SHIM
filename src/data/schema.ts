@@ -2,6 +2,7 @@ import { z } from "zod";
 import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
 import { foodSnapshotSchema, validateFoodMeal } from "../domain/food";
+import { gymCatalogSchema } from "../domain/gym";
 const finite = z.number().finite();
 const nutrition = z.object({
   calories: finite.min(0).max(20000),
@@ -65,6 +66,7 @@ const stateSchema = z.object({
   profiles: z
     .array(
       z.object({
+        gym: gymCatalogSchema.optional(),
         id: z.string().min(1),
         name: z.string().min(1).max(60),
         goal: z.enum([

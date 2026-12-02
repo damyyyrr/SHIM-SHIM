@@ -1,7 +1,7 @@
 import { AppState, ChatMessage } from "../src/domain/types";
 import { ToolContext, executeTool, TOOL_CATALOG } from "../src/assistant/tools";
 import { AssistantAction, AssistantResponse } from "../src/assistant/types";
-import { scopeState } from "../src/assistant/context";
+import { scopeState, readableProfile } from "../src/assistant/context";
 import { createFoodService, FoodService } from "./foods";
 import {
   executeFoodTool,
@@ -48,7 +48,7 @@ function contextSummary(ctx: ToolContext) {
     pid = s.activeProfileId;
   return {
     date: ctx.today,
-    profile: s.profiles[0],
+    profile: readableProfile(s.profiles[0]),
     routines: s.routines.map((r) => ({
       id: r.id,
       name: r.name,

@@ -1,4 +1,14 @@
 import { AppState } from "../domain/types";
+import type { Profile } from "../domain/types";
+import { confirmedEquipment } from "../domain/gym";
+export function readableProfile(profile: Profile): Profile {
+  return {
+    ...profile,
+    ...(profile.gym
+      ? { gym: { ...profile.gym, equipment: confirmedEquipment(profile.gym) } }
+      : {}),
+  };
+}
 export function scopeState(state: AppState): AppState {
   const pid = state.activeProfileId;
   return {
