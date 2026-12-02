@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
+import { foodSnapshotSchema, validateFoodMeal } from "../domain/food";
 const finite = z.number().finite();
 const nutrition = z.object({
   calories: finite.min(0).max(20000),
@@ -94,6 +95,7 @@ const stateSchema = z.object({
   activeSessions: z.record(z.string(), session),
   meals: z.array(
     z.object({
+      food: foodSnapshotSchema.optional(),
       id: z.string().min(1),
       profileId: z.string().min(1),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -117,6 +119,7 @@ export function parseState(raw: string): AppState {
   if (raw.length > 5_000_000)
     throw new Error("El respaldo supera el tamaño admitido (5 MB).");
   const parsed = stateSchema.parse(JSON.parse(raw));
+  parsed.meals.forEach(validateFoodMeal);
   const ids = new Set(parsed.profiles.map((profile) => profile.id));
   if (ids.size !== parsed.profiles.length || !ids.has(parsed.activeProfileId))
     throw new Error("Los perfiles del respaldo no son válidos.");

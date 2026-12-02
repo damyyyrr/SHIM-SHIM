@@ -1,4 +1,5 @@
 import type { AssistantAction } from "../assistant/types";
+import type { FoodSnapshot } from "./food";
 export type Goal =
   | "muscle"
   | "fat-loss"
@@ -63,6 +64,7 @@ export type Session = {
   sample?: boolean;
 };
 export type MealEntry = {
+  food?: FoodSnapshot;
   id: string;
   profileId: string;
   date: string;
