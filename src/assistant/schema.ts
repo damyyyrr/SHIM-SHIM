@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { usageSchema } from './usage';
 import { foodProductSchema, foodSnapshotSchema } from "../domain/food";
 export const changeSetSchema = z.object({
   id: z.string(),
@@ -57,6 +58,7 @@ export const assistantActionSchema = z.object({
   forecasts: z.array(forecastSchema).optional(),
 });
 export const assistantResponseSchema = z.object({
+  usage: usageSchema.optional(),
   mode: z.enum(["general", "food", "coach"]).optional(),
   text: z.string().max(20000),
   actions: z.array(assistantActionSchema).max(40),

@@ -79,6 +79,7 @@ export type MealEntry = {
   portions: number;
 };
 export type ChatMessage = {
+  usage?: import('../assistant/usage').AIUsage;
   mode?: "general" | "food" | "coach";
   id: string;
   profileId: string;

@@ -19,6 +19,7 @@ export type ToolCatalog = {
 }[];
 
 export type ModelMessage = {
+  usage?: {inputTokens:number;outputTokens:number};
   role: "system" | "user" | "assistant" | "tool";
   content: string;
   tool_name?: string;
@@ -140,6 +141,8 @@ export async function runAgent(
     ...history,
   ];
   const actions: AssistantAction[] = [];
+  const started = Date.now();
+  let inputTokens = 0, outputTokens = 0, meteredCalls = 0;
   const executed = new Map<string, unknown>();
   let allowTools = true;
   for (let round = 0; round < 6; round++) {
@@ -151,6 +154,7 @@ export async function runAgent(
     const cleanText = (reply.content ?? "")
       .replace(/<think>[\s\S]*?<\/think>/g, "")
       .trim();
+    if(reply.usage){inputTokens+=reply.usage.inputTokens;outputTokens+=reply.usage.outputTokens;meteredCalls++;}
     if (!reply.tool_calls?.length) {
       if (!cleanText)
         throw new Error(
@@ -162,6 +166,7 @@ export async function runAgent(
         actions,
         model: modelName,
         requestId: input.requestId,
+        usage: {calls:round+1,inputTokens:meteredCalls===round+1?inputTokens:null,outputTokens:meteredCalls===round+1?outputTokens:null,latencyMs:Date.now()-started},
       };
     }
     messages.push(reply);
