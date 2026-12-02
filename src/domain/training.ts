@@ -1,15 +1,16 @@
 import { Exercise, Session, SessionExercise, Suggestion, id } from './types';
+import {sameEquipment}from'./equipment-training';
 
 export function lastPerformance(
   sessions: Session[],
   profileId: string,
-  exerciseId: string,
+  exerciseId: string | Exercise,
 ): SessionExercise | undefined {
   return [...sessions]
     .filter((session) => session.profileId === profileId && session.finishedAt)
     .sort((a, b) => Date.parse(b.finishedAt!) - Date.parse(a.finishedAt!))
     .flatMap((session) => session.exercises)
-    .find((item) => item.exercise.id === exerciseId && item.sets.some((set) => set.done));
+    .find((item) => item.exercise.id === (typeof exerciseId==='string'?exerciseId:exerciseId.id) && (typeof exerciseId==='string'||sameEquipment(item.exercise,exerciseId)) && item.sets.some((set) => set.done));
 }
 
 // Double progression is deterministic. Effort, technique and every prescribed set
@@ -19,7 +20,7 @@ export function suggestProgression(exercise: Exercise, previous?: SessionExercis
     weight: exercise.initialWeight,
     reps: Array(exercise.sets).fill(exercise.minReps) as number[],
   };
-  if (!previous || !previous.sets.some((set) => set.done)) {
+  if (!previous || !sameEquipment(exercise,previous.exercise) || !previous.sets.some((set) => set.done)) {
     return {
       ...start,
       status: 'start',
@@ -28,6 +29,7 @@ export function suggestProgression(exercise: Exercise, previous?: SessionExercis
   }
   const completed = previous.sets.filter((set) => set.done);
   const baseWeight = completed[0].weight;
+  if(exercise.equipment && (exercise.equipment.snapshot.load.unit==='unknown'||['unknown','assistance'].includes(exercise.equipment.snapshot.load.convention))) return {weight:baseWeight,reps:completed.map(s=>s.reps),status:'review',reason:'Revisá la unidad y la convención con el instructor. No proponemos subidas automáticas para una carga desconocida o de asistencia.'};
   const sameLoad = completed.every((set) => set.weight === baseWeight);
   const allSets = completed.length === exercise.sets;
   const allAtTop = allSets && completed.every((set) => set.reps >= exercise.maxReps);
@@ -84,7 +86,7 @@ export function startSession(
     exercises: routine.exercises.map((exercise) => {
       const suggestion = suggestProgression(
         exercise,
-        lastPerformance(sessions, routine.profileId, exercise.id),
+        lastPerformance(sessions, routine.profileId, exercise),
       );
       return {
         exercise: { ...exercise },

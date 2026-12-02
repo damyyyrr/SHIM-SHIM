@@ -163,7 +163,7 @@ export function ForecastCards({ forecasts }: { forecasts: Forecast[] }) {
             <T style={{ fontFamily: f.bold, flex: 1 }}>{item.exercise}</T>
             <T style={{ fontFamily: f.bold, color: c.green }}>
               {numberLabel(item.currentWeight)} → {numberLabel(item.nextWeight)}{" "}
-              kg
+              {item.loadLabel ?? 'kg'}
             </T>
           </View>
           <T muted style={{ fontSize: 11 }}>

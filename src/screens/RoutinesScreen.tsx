@@ -19,6 +19,8 @@ import {
   T,
 } from '../ui/components';
 import { colors as c, fonts as f } from '../ui/theme';
+import {confirmedEquipment}from'../domain/gym';
+import {loadLabel,equipmentGuidance}from'../domain/equipment-training';
 
 export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => void }) {
   const { state, profile, activeSession, saveRoutine, deleteRoutine } = useApp();
@@ -146,7 +148,7 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
             {routine.exercises.map((exercise, i) => {
               const suggestion = suggestProgression(
                 exercise,
-                lastPerformance(state.sessions, profile.id, exercise.id),
+                lastPerformance(state.sessions, profile.id, exercise),
               );
               return (
                 <View
@@ -264,6 +266,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   placeholder="Por ejemplo: Press de banca"
                   maxLength={150}
                 />
+                <T muted>{loadLabel(exercise)}. {equipmentGuidance(exercise)}</T>
+                <Button variant="ghost" onPress={()=>patchExercise(i,{equipment:undefined})}>Sin equipo vinculado · kg</Button>
+                {confirmedEquipment(profile.gym).map(e=><Button key={e.id} variant={exercise.equipment?.snapshot.id===e.id?'primary':'secondary'} onPress={()=>patchExercise(i,{equipment:{gymId:profile.gym!.id,snapshot:structuredClone(e)},initialWeight:0,...(e.load.increment?{increment:e.load.increment}:{})})}>{e.name} · {e.load.unit}</Button>)}
                 <View style={shared.row}>
                   <NumberField
                     label="Series"
@@ -292,12 +297,12 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                 </View>
                 <View style={shared.row}>
                   <NumberField
-                    label="Carga inicial · kg"
+                    label={`Carga inicial · ${loadLabel(exercise)}`}
                     value={exercise.initialWeight}
                     onChange={(initialWeight) => patchExercise(i, { initialWeight })}
                   />
                   <NumberField
-                    label="Incremento · kg"
+                    label={`Incremento · ${loadLabel(exercise)}`}
                     value={exercise.increment}
                     onChange={(increment) => patchExercise(i, { increment })}
                     min={0.01}
