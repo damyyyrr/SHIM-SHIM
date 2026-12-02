@@ -28,6 +28,7 @@ import { colors as c, fonts as f } from "../ui/theme";
 import { FoodLibrary } from "./FoodLibrary";
 import{BarcodeFood}from'./BarcodeFood';
 import{LabelFood}from'./LabelFood';
+import{PlateFood}from'./PlateFood';
 
 export function MealsScreen({
   onTargets,
@@ -204,6 +205,7 @@ export function MealsScreen({
       </Card>
       <BarcodeFood date={date} />
       <LabelFood date={date} />
+      <PlateFood date={date} />
       <FoodLibrary date={date} />
       <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
       {!entries.length ? (
