@@ -34,15 +34,15 @@ const prompts = [
   },
   {
     icon: "barbell-outline" as const,
-    title: "Entrenemos juntos",
-    detail: "Revisemos cómo viene mi entrenamiento",
-    text: "Revisá mi rutina y mi historial real. ¿En qué debería concentrarme en la próxima sesión?",
+    title: "Hoy tengo 40 minutos",
+    detail: "Preparemos una sesión más corta",
+    text: "Hoy tengo 40 minutos. Revisá mi plan y proponeme una sesión más corta solo para hoy. Preguntame la rutina y las prioridades si falta definirlas.",
   },
   {
     icon: "create-outline" as const,
-    title: "Ajustemos mi plan",
-    detail: "Contame qué necesitás cambiar",
-    text: "Quiero ajustar mi rutina. Mirá mi plan actual y preguntame qué quiero cambiar antes de modificarlo.",
+    title: "¿Cómo viene mi semana?",
+    detail: "Constancia, esfuerzo y próximos pasos",
+    text: "Revisá mis últimas siete jornadas de entrenamiento real. ¿Qué viene bien y qué falta registrar? No cambies mi plan.",
   },
 ];
 const foodPrompts = [
