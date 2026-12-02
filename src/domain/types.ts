@@ -1,5 +1,6 @@
 import type { AssistantAction } from "../assistant/types";
 import type { FoodSnapshot } from "./food";
+import type { GymCatalog } from "./gym";
 export type Goal =
   | "muscle"
   | "fat-loss"
@@ -14,6 +15,7 @@ export type Nutrition = {
   fat: number;
 };
 export type Profile = {
+  gym?: GymCatalog;
   id: string;
   name: string;
   goal: Goal;

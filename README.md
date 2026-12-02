@@ -8,6 +8,8 @@ La versión web se aloja con un servidor de IA online y acceso privado mediante 
 
 Los perfiles y registros se guardan en este dispositivo: `localStorage` en web y SQLite en Android/iOS. Todavía no hay sincronización ni cuentas propias de SHIM-SHIM. Dos perfiles locales no constituyen una barrera de seguridad entre personas que usan el mismo navegador. Exportá un respaldo antes de borrar datos o cambiar de dispositivo.
 
+En **Perfil → Tu gimnasio** se puede preparar el catálogo de Smart Fit Ciudad de la Costa, con fichas confirmadas o pendientes y cargas opcionales. El inventario inicial está vacío hasta relevar los equipos reales. Ver [catálogo y relevamiento](docs/gym-catalog.md).
+
 ## Conversar con Mimo
 
 En **Comidas → Registrar con Mimo** hay un modo dedicado a alimentos: busca productos, calcula porciones, registra y corrige cantidades con fuente visible. Si falta el tamaño del paquete pregunta antes de guardar; las estimaciones quedan como propuestas. Ver [datos y fuentes](docs/food-data.md) y [flujo de comidas](docs/food-chat.md). La nueva navegación Hoy/Comidas/Entrenamiento se implementa por separado en el issue #6.

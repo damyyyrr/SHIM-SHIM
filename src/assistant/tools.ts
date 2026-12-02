@@ -10,6 +10,7 @@ import { nutritionTotals } from "../domain/meals";
 import { applyChangeSet, entityValue } from "./changes";
 import { getForecasts } from "./forecast";
 import { AssistantAction, ClientEffect, EntityPatch } from "./types";
+import { readableProfile } from "./context";
 
 export type ToolContext = {
   state: AppState;
@@ -211,7 +212,7 @@ export const TOOLS: ToolDefinition[] = [
       else if (args.section === "workout")
         output = s.activeSessions[pid] ?? { message: "Sin sesión en curso." };
       else if (args.section === "profile")
-        output = s.profiles.find((p) => p.id === pid);
+        output = readableProfile(s.profiles.find((p) => p.id === pid)!);
       else if (args.section === "profiles") output = ctx.availableProfiles;
       else if (args.section === "history")
         output = s.sessions
@@ -230,7 +231,7 @@ export const TOOLS: ToolDefinition[] = [
         };
       } else
         output = {
-          profile: s.profiles.find((p) => p.id === pid),
+          profile: readableProfile(s.profiles.find((p) => p.id === pid)!),
           routines: s.routines
             .filter((r) => r.profileId === pid)
             .map((r) => ({

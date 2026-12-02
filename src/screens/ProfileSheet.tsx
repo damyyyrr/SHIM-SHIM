@@ -15,6 +15,7 @@ import {
 import { colors as c, fonts as f } from "../ui/theme";
 import { saveBackup } from "../data/backup";
 import { parseState } from "../data/schema";
+import { GymCatalogEditor } from "./GymCatalogEditor";
 
 export function ProfileSheet({
   open,
@@ -290,6 +291,11 @@ export function ProfileSheet({
           </View>
           <View style={shared.rule} />
           <T style={shared.title}>Tus datos</T>
+          <GymCatalogEditor
+            key={draft.id}
+            value={draft.gym}
+            onChange={(gym) => setDraft((current) => ({ ...current, gym }))}
+          />
           <T style={shared.helper}>
             Se guardan en este dispositivo. Estos perfiles no tienen contraseña
             ni se sincronizan entre celulares. El respaldo incluye todos los
