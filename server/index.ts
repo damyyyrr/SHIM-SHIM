@@ -6,6 +6,7 @@ import { z } from "zod";
 import { parseState } from "../src/data/schema";
 import { runAgent, ModelMessage, TOOL_CATALOG } from "./agent";
 import { createProvider } from "./provider";
+import { createFoodService, FoodLookupError, foodRoute } from "./foods";
 
 const root = process.cwd();
 if (existsSync(path.join(root, ".env")))
@@ -21,6 +22,7 @@ const provider = createProvider({
   OLLAMA_CONTEXT: process.env.OLLAMA_CONTEXT,
 });
 const model = provider.model;
+const foods = createFoodService({ USDA_API_KEY: process.env.USDA_API_KEY });
 const staticRoot = path.resolve(
   root,
   process.env.STATIC_DIRECTORY ?? "build-check",
@@ -100,6 +102,23 @@ const server = createServer(async (req, res) => {
     return;
   }
   const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+  if (pathname.startsWith("/api/foods/") && req.method === "GET") {
+    try {
+      json(
+        res,
+        200,
+        await foodRoute(new URL(req.url!, "http://localhost"), foods),
+      );
+    } catch (error) {
+      json(res, error instanceof FoodLookupError ? error.status : 400, {
+        error:
+          error instanceof FoodLookupError
+            ? error.message
+            : "Revisá la búsqueda o el código del alimento.",
+      });
+    }
+    return;
+  }
   if (pathname === "/api/health" && req.method === "GET") {
     await health(res);
     return;

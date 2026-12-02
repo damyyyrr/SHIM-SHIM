@@ -2,12 +2,20 @@ import { createProvider, ProviderConfig } from "../server/provider";
 import { runAgent } from "../server/agent";
 import { assistantRequestSchema } from "../server/request";
 import { parseState } from "../src/data/schema";
+import {
+  createFoodService,
+  FoodConfig,
+  FoodLookupError,
+  foodRoute,
+  FoodService,
+} from "../server/foods";
 // Generated only for deployment; no environment values or user data are embedded.
 // @ts-ignore generated after expo export
 import { assets } from "./assets.generated";
 
 const active = new Set<string>();
 const recent = new Map<string, { expires: number; value: unknown }>();
+let foods: FoodService | undefined;
 const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), {
     status,
@@ -17,7 +25,10 @@ const json = (value: unknown, status = 200) =>
     },
   });
 export default {
-  async fetch(request: Request, env: ProviderConfig): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: ProviderConfig & FoodConfig,
+  ): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       const identity = request.headers.get("oai-authenticated-user-id");
@@ -26,6 +37,22 @@ export default {
       const origin = request.headers.get("origin");
       if (origin && origin !== url.origin)
         return json({ error: "Origen no permitido." }, 403);
+      if (url.pathname.startsWith("/api/foods/") && request.method === "GET") {
+        try {
+          foods ??= createFoodService(env);
+          return json(await foodRoute(url, foods, request.signal));
+        } catch (error) {
+          return json(
+            {
+              error:
+                error instanceof FoodLookupError
+                  ? error.message
+                  : "Revisá la búsqueda o el código del alimento.",
+            },
+            error instanceof FoodLookupError ? error.status : 400,
+          );
+        }
+      }
       const provider = createProvider({ ...env, AI_PROVIDER: "groq" });
       if (url.pathname === "/api/health" && request.method === "GET")
         return json(await provider.health());
