@@ -90,7 +90,7 @@ const definitions = [
         portion_description: text,
         nutrition,
         date,
-        slot: text.optional(),
+        slot: z.enum(MEAL_SLOTS as [string,...string[]]).optional(),
       })
       .strict(),
   },
