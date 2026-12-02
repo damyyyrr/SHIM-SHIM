@@ -370,11 +370,10 @@ export function createFoodService(
         async () => {
           const url = new URL(
             off
-              ? `https://world.openfoodfacts.org/api/v3.6/product/${code}.json`
+              ? `https://search.openfoodfacts.org/document/${code}`
               : `https://api.nal.usda.gov/fdc/v1/food/${code}`,
           );
-          if (off) url.searchParams.set("fields", fields);
-          else url.searchParams.set("api_key", config.USDA_API_KEY!);
+          if (!off) url.searchParams.set("api_key", config.USDA_API_KEY!);
           let data;
           try {
             data = await json(url, signal);
@@ -385,14 +384,12 @@ export function createFoodService(
               (error instanceof FoodLookupError && error.status !== 503)
             )
               throw error;
-            const fallback = await json(
-              new URL(`https://search.openfoodfacts.org/document/${code}`),
-              signal,
-            );
-            data = fallback ? { product: fallback } : null;
+            const fallbackUrl=new URL(`https://world.openfoodfacts.org/api/v3.6/product/${code}.json`);
+            fallbackUrl.searchParams.set('fields',fields);
+            data=await json(fallbackUrl,signal);
           }
           if (!data || (off && data.status === 0)) return [];
-          const raw = off ? { ...data.product, code } : data;
+          const raw = off ? { ...(data.product??data), code } : data;
           const product = off ? normalizeOFF(raw) : normalizeUSDA(raw);
           if (!product)
             throw new FoodLookupError(

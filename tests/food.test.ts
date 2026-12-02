@@ -215,3 +215,14 @@ test("a not-found barcode is different from malformed product data", async () =>
   );
   await assert.rejects(() => broken.search("galletas"), /no válidos/);
 });
+
+test('detail uses the same index as search, and only falls back after a temporary failure',async()=>{
+  const seen:string[]=[];
+  const service=createFoodService({},async input=>{
+    const url=String(input);seen.push(url);
+    if(url.includes('search.openfoodfacts.org'))return new Response('{}',{status:503});
+    return new Response(JSON.stringify({product:rawProduct}));
+  });
+  assert.equal((await service.detail('off:1234567890123'))!.nutrients.calories,500);
+  assert.ok(seen[0].includes('/document/1234567890123'));assert.ok(seen[1].includes('/api/v3.6/product/'));
+});
