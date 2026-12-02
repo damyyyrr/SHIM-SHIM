@@ -16,6 +16,7 @@ import { colors as c, fonts as f } from "../ui/theme";
 import { saveBackup } from "../data/backup";
 import { parseState } from "../data/schema";
 import { GymCatalogEditor } from "./GymCatalogEditor";
+import {CoachProfileEditor}from'./CoachProfileEditor';
 
 export function ProfileSheet({
   open,
@@ -291,6 +292,7 @@ export function ProfileSheet({
           </View>
           <View style={shared.rule} />
           <T style={shared.title}>Tus datos</T>
+          <CoachProfileEditor value={draft.coach} onChange={coach=>setDraft({...draft,coach})}/>
           <GymCatalogEditor
             key={draft.id}
             value={draft.gym}
