@@ -24,7 +24,7 @@ import { AppProvider, useApp } from "./src/data/AppContext";
 import { Button, Field, Icon, IconName, shared, T } from "./src/ui/components";
 import { colors as c, fonts as f } from "./src/ui/theme";
 import { Pet } from "./src/ui/Pet";
-import { Destination } from "./src/screens/HomeScreen";
+import { Destination, HomeScreen } from "./src/screens/HomeScreen";
 import { RoutinesScreen } from "./src/screens/RoutinesScreen";
 import { WorkoutScreen } from "./src/screens/WorkoutScreen";
 import { MealsScreen } from "./src/screens/MealsScreen";
@@ -43,13 +43,13 @@ const pages: {
 }[] = [
   {
     id: "home",
-    label: "Con Mimo",
-    icon: "sparkles-outline",
-    activeIcon: "sparkles",
+    label: "Hoy",
+    icon: "sunny-outline",
+    activeIcon: "sunny",
   },
   {
     id: "routines",
-    label: "Mi plan",
+    label: "Entrenar",
     icon: "barbell-outline",
     activeIcon: "barbell",
   },
@@ -234,9 +234,9 @@ function Shell() {
       </View>
     );
   const assistantPage =
-    page === "home" || page === "mimo" || page === "food-chat";
+    page === "mimo" || page === "food-chat";
   const currentPage = assistantPage
-    ? "home"
+    ? page === "food-chat" ? "meals" : "routines"
     : page === "workout"
       ? "routines"
       : page;
@@ -422,7 +422,8 @@ function Shell() {
             }}
           >
             <CompanionScreen
-              mode={page === "food-chat" ? "food" : "general"}
+              key={`${profile.id}-${page}`}
+              mode={page === "food-chat" ? "food" : "coach"}
               navigate={navigate}
               onEffect={handleAssistantEffect}
             />
@@ -445,7 +446,8 @@ function Shell() {
               key={profile.id}
               style={{ width: "100%", maxWidth: 920, alignSelf: "center" }}
             >
-              {page === "routines" && <RoutinesScreen onStart={start} />}
+              {page === "home" && <HomeScreen navigate={navigate} onProfile={() => setProfileOpen(true)} />}
+              {page === "routines" && <><Button variant="secondary" icon="sparkles-outline" onPress={() => navigate("mimo")}>Consultar a mi coach</Button><RoutinesScreen onStart={start} /></>}
               {page === "workout" && (
                 <WorkoutScreen
                   onBack={() => navigate("home")}

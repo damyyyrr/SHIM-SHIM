@@ -29,7 +29,7 @@ const staticRoot = path.resolve(
 );
 const requestSchema = z
   .object({
-    mode: z.enum(["general", "food"]).optional(),
+    mode: z.enum(["general", "food", "coach"]).optional(),
     requestId: z.string().min(1).max(100),
     state: z.unknown(),
     today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

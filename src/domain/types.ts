@@ -79,7 +79,7 @@ export type MealEntry = {
   portions: number;
 };
 export type ChatMessage = {
-  mode?: "general" | "food";
+  mode?: "general" | "food" | "coach";
   id: string;
   profileId: string;
   role: "user" | "assistant";

@@ -90,7 +90,7 @@ export function HomeScreen({
             style={s.heroLink}
           >
             <T style={{ fontFamily: f.bold, fontSize: 12, color: c.green }}>
-              Saludar a Mimo
+              Consultar a mi coach
             </T>
             <Icon name="arrow-forward" size={15} color={c.green} />
           </Pressable>
