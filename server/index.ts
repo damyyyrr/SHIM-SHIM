@@ -29,6 +29,7 @@ const staticRoot = path.resolve(
 );
 const requestSchema = z
   .object({
+    mode: z.enum(["general", "food"]).optional(),
     requestId: z.string().min(1).max(100),
     state: z.unknown(),
     today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -160,6 +161,7 @@ const server = createServer(async (req, res) => {
         provider.chat,
         model,
         controller.signal,
+        foods,
       );
       if (!res.destroyed) {
         responseCache.set(cacheKey, {

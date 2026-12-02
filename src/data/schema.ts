@@ -107,6 +107,7 @@ const stateSchema = z.object({
   ),
   messages: z.array(
     z.object({
+      mode: z.enum(["general", "food"]).optional(),
       id: z.string(),
       profileId: z.string(),
       role: z.enum(["user", "assistant"]),

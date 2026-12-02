@@ -83,6 +83,7 @@ export default {
           provider.chat,
           provider.model,
           request.signal,
+          (foods ??= createFoodService(env)),
         );
         recent.set(key, { expires: Date.now() + 300000, value: result });
         if (recent.size > 15) recent.delete(recent.keys().next().value!);

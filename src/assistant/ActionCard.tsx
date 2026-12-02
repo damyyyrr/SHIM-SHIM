@@ -2,9 +2,80 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useApp } from "../data/AppContext";
 import { AssistantAction, ChangeSet, Forecast } from "./types";
-import { numberLabel } from "../domain/types";
+import { numberLabel, MealEntry } from "../domain/types";
 import { Badge, Button, Icon, shared, T } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
+import type { FoodProduct, FoodSnapshot } from "../domain/food";
+const units = { g: "g", ml: "ml", serving: "porciones", package: "paquetes" };
+function FoodCards({
+  products,
+  calculation,
+}: {
+  products?: FoodProduct[];
+  calculation?: FoodSnapshot;
+}) {
+  const [all, setAll] = useState(false);
+  const list = calculation ? [calculation.product] : (products ?? []);
+  return (
+    <View style={s.forecast}>
+      <View style={shared.row}>
+        <Icon name="receipt-outline" color={c.green} size={19} />
+        <T style={{ fontFamily: f.rounded, fontSize: 18 }}>
+          {calculation ? "Tu porción" : "Encontramos estas opciones"}
+        </T>
+      </View>
+      {(all ? list : list.slice(0, 3)).map((p) => (
+        <View key={p.id} style={s.forecastRow}>
+          {!!p.brand && (
+            <T muted style={{ fontSize: 11 }}>
+              {p.brand}
+            </T>
+          )}
+          <T style={{ fontFamily: f.bold }}>{p.name}</T>
+          <T muted style={{ fontSize: 12 }}>
+            {calculation
+              ? `${numberLabel(calculation.quantity.amount)} ${units[calculation.quantity.unit]}`
+              : p.packageSize
+                ? `Envase de ${numberLabel(p.packageSize.amount)} ${p.packageSize.unit}`
+                : "Tamaño de envase sin confirmar"}
+          </T>
+          <T style={{ fontFamily: f.rounded, fontSize: 22, color: c.green }}>
+            {(calculation?.totals.calories ?? p.nutrients.calories) === null
+              ? "Calorías sin informar"
+              : `${numberLabel(calculation ? calculation.totals.calories! : p.nutrients.calories!, 0)} kcal`}
+          </T>
+          {!calculation && (
+            <T muted style={{ fontSize: 11 }}>
+              {p.basis === "100g"
+                ? "Por 100 g"
+                : p.basis === "100ml"
+                  ? "Por 100 ml"
+                  : p.basis === "serving"
+                    ? "Por porción de la fuente"
+                    : "Base en g/ml sin confirmar"}
+            </T>
+          )}
+          <T muted style={{ fontSize: 10 }}>
+            {p.source.provider === "estimate"
+              ? "Estimación · porción asumida"
+              : p.source.attribution}
+          </T>
+        </View>
+      ))}
+      {list.length > 3 && (
+        <Button variant="ghost" onPress={() => setAll(!all)}>
+          {all ? "Ver menos" : `Ver las ${list.length} opciones`}
+        </Button>
+      )}
+      {!list.length && (
+        <T muted>
+          No encontré una ficha. Podés contarme los valores de la etiqueta o
+          pedir una estimación.
+        </T>
+      )}
+    </View>
+  );
+}
 
 function describeChange(change: ChangeSet) {
   const lines: string[] = [];
@@ -53,10 +124,17 @@ function describeChange(change: ChangeSet) {
           lines.push(
             `${({ calories: "Energía (kcal)", protein: "Proteína (g)", carbs: "Carbohidratos (g)", fat: "Grasas (g)" } as Record<string, string>)[key]}: ${before?.nutritionTargets?.[key] ?? 0} → ${after.nutritionTargets?.[key]}`,
           );
-    } else if (patch.collection === "meals")
+    } else if (patch.collection === "meals") {
       lines.push(
-        `${after.slot} · ${after.name} · ${after.portions} porciones · ${Math.round(after.nutrition.calories * after.portions)} kcal`,
+        `${after.slot} · ${after.name} · ${after.food ? `${after.food.quantity.amount} ${units[after.food.quantity.unit as keyof typeof units]}` : `${after.portions} porciones`} · ${Math.round(after.nutrition.calories * after.portions)} kcal`,
       );
+      if (after.food)
+        lines.push(
+          after.food.product.source.provider === "estimate"
+            ? `Estimación · ${after.food.product.variant ?? "Porción asumida"}`
+            : after.food.product.source.attribution,
+        );
+    }
   }
   return lines.slice(0, 10);
 }
@@ -140,13 +218,22 @@ export function ForecastCards({ forecasts }: { forecasts: Forecast[] }) {
 export function ActionCard({
   action,
   messageId,
+  onReply,
 }: {
   action: AssistantAction;
   messageId: string;
+  onReply?: (text: string) => void;
 }) {
   const { applyAssistantAction, dismissAssistantAction, undoAssistantAction } =
     useApp();
   const [error, setError] = useState("");
+  if (action.foodProducts || action.foodCalculation)
+    return (
+      <FoodCards
+        products={action.foodProducts}
+        calculation={action.foodCalculation}
+      />
+    );
   if (action.forecasts) return <ForecastCards forecasts={action.forecasts} />;
   if (!action.change)
     return (
@@ -170,6 +257,9 @@ export function ActionCard({
   const pending = action.status === "pending";
   const canUndo = action.tool !== "create_profile";
   const details = describeChange(action.change);
+  const editedMeal = action.change.patches.find(
+    (p) => p.collection === "meals" && p.after,
+  )?.after as MealEntry | undefined;
   return (
     <View
       style={[
@@ -198,6 +288,19 @@ export function ActionCard({
           {line}
         </T>
       ))}
+      {editedMeal && action.status === "applied" && onReply && (
+        <Button
+          variant="ghost"
+          icon="create-outline"
+          onPress={() =>
+            onReply(
+              `Corregí la cantidad de ${editedMeal.name} en ${editedMeal.slot} del ${editedMeal.date}: `,
+            )
+          }
+        >
+          Corregir cantidad
+        </Button>
+      )}
       {pending ? (
         <View style={shared.row}>
           <Button

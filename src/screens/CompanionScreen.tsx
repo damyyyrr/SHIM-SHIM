@@ -45,6 +45,26 @@ const prompts = [
     text: "Quiero ajustar mi rutina. Mirá mi plan actual y preguntame qué quiero cambiar antes de modificarlo.",
   },
 ];
+const foodPrompts = [
+  {
+    icon: "search-outline" as const,
+    title: "Busquemos un producto",
+    detail: "Marca, presentación y valores",
+    text: "Quiero buscar un alimento para registrar. Preguntame cuál es.",
+  },
+  {
+    icon: "calculator-outline" as const,
+    title: "¿Cuánto fue mi porción?",
+    detail: "Paquete, gramos o porciones",
+    text: "Quiero calcular las calorías de lo que comí. Preguntame el alimento y la cantidad que falta.",
+  },
+  {
+    icon: "restaurant-outline" as const,
+    title: "Revisemos lo de hoy",
+    detail: "Comidas y cantidades registradas",
+    text: "Mostrame las comidas que registré hoy, sin agregar ni cambiar nada.",
+  },
+];
 function AssistantText({ text }: { text: string }) {
   return (
     <View style={{ gap: 10 }}>
@@ -70,9 +90,11 @@ function AssistantText({ text }: { text: string }) {
 export function CompanionScreen({
   navigate,
   onEffect,
+  mode = "general",
 }: {
   navigate: (page: Destination) => void;
   onEffect: (effect: ClientEffect) => Promise<void>;
+  mode?: "general" | "food";
 }) {
   const { state, profile, addMessages, commitAssistantTurn } = useApp();
   const [draft, setDraft] = useState(""),
@@ -84,7 +106,9 @@ export function CompanionScreen({
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const { width } = useWindowDimensions();
-  const messages = state.messages.filter((m) => m.profileId === profile.id);
+  const messages = state.messages.filter(
+    (m) => m.profileId === profile.id && (m.mode ?? "general") === mode,
+  );
   useEffect(() => {
     let active = true;
     void connectionStatus(state).then((value) => {
@@ -114,6 +138,7 @@ export function CompanionScreen({
       id: id(),
       profileId: profile.id,
       role: "user",
+      mode,
       text: message.trim().slice(0, 6000),
     };
     const abort = new AbortController();
@@ -127,6 +152,7 @@ export function CompanionScreen({
         state,
         [...state.messages, user],
         abort.signal,
+        mode,
       );
       if (abort.signal.aborted) return;
       commitAssistantTurn(response, user.profileId);
@@ -146,6 +172,7 @@ export function CompanionScreen({
             id: id(),
             profileId: user.profileId,
             role: "assistant",
+            mode,
             text:
               error instanceof Error
                 ? error.message
@@ -168,6 +195,7 @@ export function CompanionScreen({
         id: id(),
         profileId: profile.id,
         role: "assistant",
+        mode,
         text: "Detuve la consulta. No apliqué cambios de este turno.",
       },
     ]);
@@ -222,7 +250,9 @@ export function CompanionScreen({
               <View style={s.intro}>
                 <View style={{ flex: 1, gap: 12 }}>
                   <Badge icon="sparkles-outline">
-                    TU PLAN, EN UNA CONVERSACIÓN
+                    {mode === "food"
+                      ? "TUS COMIDAS, SIN COMPLICARTE"
+                      : "TU PLAN, EN UNA CONVERSACIÓN"}
                   </Badge>
                   <T
                     accessibilityRole="header"
@@ -231,7 +261,11 @@ export function CompanionScreen({
                       compact && { fontSize: 33, lineHeight: 38 },
                     ]}
                   >
-                    Decímelo.{"\n"}Lo hacemos juntos.
+                    {mode === "food" ? (
+                      <>¿Qué comiste?{"\n"}Lo anotamos juntos.</>
+                    ) : (
+                      <>Decímelo.{"\n"}Lo hacemos juntos.</>
+                    )}
                   </T>
                 </View>
                 <View style={s.welcomePet}>
@@ -239,8 +273,9 @@ export function CompanionScreen({
                 </View>
               </View>
               <T style={s.introCopy}>
-                Cambiar tu rutina, registrar una serie o entender tu próximo
-                paso. Pedímelo como se lo contarías a alguien de tu equipo.
+                {mode === "food"
+                  ? "Decime el alimento y cuánto comiste. Buscamos sus valores y te muestro de dónde sale el cálculo."
+                  : "Cambiar tu rutina, registrar una serie o entender tu próximo paso. Pedímelo como se lo contarías a alguien de tu equipo."}
               </T>
               <View
                 style={[shared.row, { gap: 7, flexWrap: "wrap", marginTop: 3 }]}
@@ -249,15 +284,21 @@ export function CompanionScreen({
                   {goalLabel(profile.goal)}
                 </Badge>
                 <T muted style={{ fontSize: 11 }}>
-                  {
-                    state.routines.filter((r) => r.profileId === profile.id)
-                      .length
-                  }{" "}
-                  rutinas en tu plan
+                  {mode === "food" ? (
+                    "Producto, cantidad y fuente"
+                  ) : (
+                    <>
+                      {
+                        state.routines.filter((r) => r.profileId === profile.id)
+                          .length
+                      }{" "}
+                      rutinas en tu plan
+                    </>
+                  )}
                 </T>
               </View>
               <View style={{ gap: 9, marginTop: 16 }}>
-                {prompts.map((prompt) => (
+                {(mode === "food" ? foodPrompts : prompts).map((prompt) => (
                   <Pressable
                     key={prompt.title}
                     accessibilityRole="button"
@@ -332,6 +373,10 @@ export function CompanionScreen({
                       key={action.id}
                       action={action}
                       messageId={message.id}
+                      onReply={(text) => {
+                        setDraft(text);
+                        input.current?.focus();
+                      }}
                     />
                   ))}
                 </View>
@@ -377,7 +422,9 @@ export function CompanionScreen({
               placeholder={
                 messages.length
                   ? "Seguimos por acá…"
-                  : "Mimo, quiero cambiar mi rutina…"
+                  : mode === "food"
+                    ? "Comí medio paquete de…"
+                    : "Mimo, quiero cambiar mi rutina…"
               }
               placeholderTextColor={c.muted}
               value={draft}

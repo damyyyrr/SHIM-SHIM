@@ -1,3 +1,4 @@
+import type { FoodProduct, FoodSnapshot } from "../domain/food";
 export type EntityCollection =
   "profiles" | "routines" | "sessions" | "meals" | "activeSessions";
 export type EntityPatch = {
@@ -36,6 +37,8 @@ export type Forecast = {
   conditions: string[];
 };
 export type AssistantAction = {
+  foodProducts?: FoodProduct[];
+  foodCalculation?: FoodSnapshot;
   id: string;
   tool: string;
   label: string;
@@ -45,6 +48,7 @@ export type AssistantAction = {
   forecasts?: Forecast[];
 };
 export type AssistantResponse = {
+  mode?: "general" | "food";
   text: string;
   actions: AssistantAction[];
   model: string;

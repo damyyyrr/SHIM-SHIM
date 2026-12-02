@@ -103,7 +103,9 @@ export function createProvider(
           },
     );
     const tools =
-      requestOptions?.allowTools === false ? undefined : TOOL_CATALOG;
+      requestOptions?.allowTools === false
+        ? undefined
+        : (requestOptions?.tools ?? TOOL_CATALOG);
     const body =
       provider === "groq"
         ? {

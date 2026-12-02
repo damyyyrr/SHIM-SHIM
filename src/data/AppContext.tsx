@@ -165,6 +165,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ...next.messages,
           {
             id: response.requestId,
+            ...(response.mode ? { mode: response.mode } : {}),
             profileId,
             role: "assistant" as const,
             text: response.text.slice(0, 10000),
