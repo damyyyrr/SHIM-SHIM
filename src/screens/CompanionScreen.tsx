@@ -252,7 +252,7 @@ export function CompanionScreen({
                   <Badge icon="sparkles-outline">
                     {mode === "food"
                       ? "TUS COMIDAS, SIN COMPLICARTE"
-                      : "TU PLAN, EN UNA CONVERSACIÓN"}
+                      : "TU COACH, A TU RITMO"}
                   </Badge>
                   <T
                     accessibilityRole="header"
@@ -264,7 +264,7 @@ export function CompanionScreen({
                     {mode === "food" ? (
                       <>¿Qué comiste?{"\n"}Lo anotamos juntos.</>
                     ) : (
-                      <>Decímelo.{"\n"}Lo hacemos juntos.</>
+                      <>Entrenemos con sentido.{"\n"}Un paso a la vez.</>
                     )}
                   </T>
                 </View>
@@ -275,7 +275,7 @@ export function CompanionScreen({
               <T style={s.introCopy}>
                 {mode === "food"
                   ? "Decime el alimento y cuánto comiste. Buscamos sus valores y te muestro de dónde sale el cálculo."
-                  : "Cambiar tu rutina, registrar una serie o entender tu próximo paso. Pedímelo como se lo contarías a alguien de tu equipo."}
+                  : "Revisemos tu progreso, adaptemos una sesión o preparemos cambios para tu plan. Vos elegís qué aplicar."}
               </T>
               <View
                 style={[shared.row, { gap: 7, flexWrap: "wrap", marginTop: 3 }]}

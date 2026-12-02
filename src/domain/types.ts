@@ -16,6 +16,7 @@ export type Nutrition = {
   fat: number;
 };
 export type Profile = {
+  coach?: import('./coach-profile').CoachProfile;
   foodLibrary?: FoodTemplate[];
   gym?: GymCatalog;
   id: string;
