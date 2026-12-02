@@ -15,8 +15,16 @@ import {
   executeTool,
 } from "../src/assistant/tools";
 import { FoodService } from "./foods";
+import {
+  templateFromMeal,
+  putFoodTemplate,
+  mealFromTemplate,
+  findFoodTemplate,
+  foodTemplateSchema,
+} from "../src/domain/food-library";
 
 export const FOOD_INSTRUCTIONS = `Sos Mimo, el compañero de comidas de SHIM-SHIM. Hablá en español rioplatense, cálido y directo. Tu tarea es identificar alimentos y cantidades, calcular con fuentes y ayudar a registrarlos. No manejás entrenamientos, perfiles ni objetivos diarios en este modo.
+Para «lo de siempre» o nombres personales consultá inspect_food_library antes de buscar afuera. log_food_template registra una porción habitual o una receta con sus cantidades guardadas. Para repetir comidas de otra fecha, consultá el diario de esa fecha y usá repeat_food con sus IDs. Si un alias coincide con varios alimentos, preguntá. Guardar un habitual o receta no registra una comida.
 Para REGISTRAR con producto y cantidad conocidos usá directamente record_food: esa herramienta consulta la ficha, calcula y guarda en una sola llamada. No la reemplaces por get_food_product ni calculate_food: esas dos herramientas NO guardan. No digas registré/guardé/listo hasta que record_food devuelva applied; pending_confirmation tampoco significa guardado.
 Si el usuario da una cantidad y pregunta calorías, llamá directamente calculate_food: ya consulta la ficha y hace el cálculo. get_food_product solo identifica el alimento y NO completa una consulta de cantidad; si lo usaste primero, dejá _continue=true y luego calculá con calculate_food. No hagas la aritmética en el texto ni afirmes un total consumido sin resultado de esa herramienta.
 Una pregunta sobre calorías no autoriza guardar. Si la persona dice qué comió o pide registrar, buscá el producto, confirmá la presentación y la cantidad necesarias y luego registralo. Hacé solo UNA aclaración por vez. No supongas que un paquete es una porción: preguntá gramos/tamaño si falta. Para varios alimentos repetí las herramientas dentro del mismo turno.
@@ -40,6 +48,56 @@ const nutrition = z
   })
   .strict();
 const definitions = [
+  {
+    name: "inspect_food_library",
+    description:
+      "Consulta los productos/recetas habituales del perfil actual y sus alias. query opcional busca un alias exacto.",
+    schema: z.object({ query: text.optional() }).strict(),
+  },
+  {
+    name: "save_food_template",
+    description:
+      "Guarda un producto habitual desde una comida registrada, o una receta desde varias cantidades registradas. Para receta indicar rendimiento de la preparación. Puede actualizar template_id existente; no modifica registros anteriores.",
+    schema: z
+      .object({
+        template_id: text.optional(),
+        name: text,
+        aliases: z.array(text).max(15).optional(),
+        meal_ids: z.array(text).min(1).max(40),
+        kind: z.enum(["product", "recipe"]),
+        yield_servings: z.number().finite().positive().max(1000).optional(),
+        mode,
+      })
+      .strict(),
+  },
+  {
+    name: "log_food_template",
+    description:
+      "Registra servings porciones de un habitual o receta guardada, por ID exacto. Conserva ingredientes y fuentes históricos.",
+    schema: z
+      .object({
+        template_id: text,
+        servings: z.number().finite().positive().max(100),
+        date,
+        slot: z.enum(MEAL_SLOTS as [string, ...string[]]).optional(),
+        mode,
+      })
+      .strict(),
+  },
+  {
+    name: "forget_food_template",
+    description:
+      "Prepara olvidar un habitual o receta; conserva comidas ya registradas y requiere confirmación.",
+    schema: z.object({ template_id: text }).strict(),
+  },
+  {
+    name: "repeat_food",
+    description:
+      "Repite comidas de este perfil con sus cantidades y fuentes, en otra fecha. No consultar otros perfiles. Consultar el diario antes de elegir IDs.",
+    schema: z
+      .object({ meal_ids: z.array(text).min(1).max(20), date, mode })
+      .strict(),
+  },
   {
     name: "search_foods",
     description:
@@ -90,7 +148,7 @@ const definitions = [
         portion_description: text,
         nutrition,
         date,
-        slot: z.enum(MEAL_SLOTS as [string,...string[]]).optional(),
+        slot: z.enum(MEAL_SLOTS as [string, ...string[]]).optional(),
       })
       .strict(),
   },
@@ -143,6 +201,8 @@ export async function executeFoodTool(
   const input = def.schema.parse(args) as Record<string, any>;
   const pid = ctx.state.activeProfileId;
   const ownMeals = ctx.state.meals.filter((m) => m.profileId === pid);
+  const profile = ctx.state.profiles.find((p) => p.id === pid)!;
+  const library = profile.foodLibrary ?? [];
   const read = (
     output: unknown,
     label: string,
@@ -196,6 +256,149 @@ export async function executeFoodTool(
       },
     };
   };
+  if (name === "inspect_food_library")
+    return read(
+      (input.query ? findFoodTemplate(library, input.query) : library).map(
+        (t) => ({
+          id: t.id,
+          name: t.name,
+          aliases: t.aliases,
+          kind: t.kind,
+          yieldServings: t.yieldServings,
+          ingredients: t.ingredients.map((i) => ({
+            name: i.product.name,
+            quantity: i.quantity,
+            source: i.product.source.provider,
+          })),
+        }),
+      ),
+      "Consulté tus habituales",
+    );
+  if (name === "save_food_template" || name === "forget_food_template") {
+    const existing = library.find((t) => t.id === input.template_id);
+    if (input.template_id && !existing)
+      throw new Error("Ese habitual no pertenece a este perfil.");
+    let nextLibrary;
+    if (name === "forget_food_template")
+      nextLibrary = library.filter((t) => t.id !== input.template_id);
+    else {
+      const meals = (input.meal_ids as string[]).map((key) => {
+        const m = ownMeals.find((m) => m.id === key);
+        if (!m?.food)
+          throw new Error(
+            "Elegí comidas de este perfil con cantidad y fuente registradas.",
+          );
+        return m;
+      });
+      const item =
+        input.kind === "product"
+          ? templateFromMeal(
+              meals[0],
+              input.name,
+              existing?.id ?? id(),
+              input.aliases ?? [],
+            )
+          : foodTemplateSchema.parse({
+              id: existing?.id ?? id(),
+              name: input.name,
+              aliases: input.aliases ?? [],
+              kind: "recipe",
+              ingredients: meals.map((m) => m.food!),
+              yieldServings: input.yield_servings,
+              updatedAt: ctx.now.toISOString(),
+            });
+      if (input.kind === "product" && meals.length !== 1)
+        throw new Error(
+          "Un habitual de producto conserva una sola cantidad. Para varios ingredientes creá una receta.",
+        );
+      nextLibrary = putFoodTemplate(library, item);
+    }
+    const label =
+      name === "forget_food_template"
+        ? `Olvidar ${existing!.name}`
+        : `Guardar habitual ${input.name}`;
+    const change = {
+      id: id(),
+      profileId: pid,
+      label,
+      patches: [
+        {
+          collection: "profiles" as const,
+          id: pid,
+          before: profile,
+          after: { ...profile, foodLibrary: nextLibrary },
+        },
+      ],
+    };
+    const next = applyChangeSet(ctx.state, change),
+      pending = name === "forget_food_template" || input.mode === "propose";
+    return {
+      state: pending ? ctx.state : next,
+      output: {
+        status: pending ? "pending_confirmation" : "applied",
+        summary: label,
+      },
+      action: {
+        id: change.id,
+        tool: name,
+        label,
+        status: pending ? "pending" : "applied",
+        change,
+      },
+    };
+  }
+  if (name === "log_food_template") {
+    const template = library.find((t) => t.id === input.template_id);
+    if (!template) throw new Error("No encontré ese habitual en tu perfil.");
+    return write(
+      mealFromTemplate(template, input.servings, {
+        id: id(),
+        profileId: pid,
+        date: input.date ?? ctx.today,
+        slot: input.slot ?? "Otra comida",
+      }),
+      null,
+      input.mode === "propose",
+    );
+  }
+  if (name === "repeat_food") {
+    const meals = (input.meal_ids as string[]).map((key) => {
+      const meal = ownMeals.find((m) => m.id === key);
+      if (!meal) throw new Error("La comida no pertenece a este perfil.");
+      return {
+        ...structuredClone(meal),
+        id: id(),
+        date: input.date ?? ctx.today,
+      };
+    });
+    const change = {
+      id: id(),
+      profileId: pid,
+      label: "Repetir comidas registradas",
+      patches: meals.map((m) => ({
+        collection: "meals" as const,
+        id: m.id,
+        before: null,
+        after: m,
+      })),
+    };
+    const next = applyChangeSet(ctx.state, change),
+      pending = input.mode === "propose";
+    return {
+      state: pending ? ctx.state : next,
+      output: {
+        status: pending ? "pending_confirmation" : "applied",
+        summary: change.label,
+      },
+      action: {
+        id: change.id,
+        tool: name,
+        label: change.label,
+        status: pending ? "pending" : "applied",
+        change,
+      },
+    };
+  }
   if (name === "inspect_food_diary") {
     const entries = ownMeals.filter(
       (m) => m.date === (input.date ?? ctx.today),

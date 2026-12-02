@@ -25,6 +25,7 @@ import {
   T,
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
+import { FoodLibrary } from "./FoodLibrary";
 
 export function MealsScreen({
   onTargets,
@@ -199,6 +200,7 @@ export function MealsScreen({
           {target.calories ? "Editar mis objetivos" : "Definir mis objetivos"}
         </Button>
       </Card>
+      <FoodLibrary date={date} />
       <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
       {!entries.length ? (
         <Card>
