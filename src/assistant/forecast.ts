@@ -1,6 +1,6 @@
 import { AppState, Exercise, Routine, Session } from "../domain/types";
 import { suggestProgression } from "../domain/training";
-import {sameEquipment,loadLabel}from'../domain/equipment-training';
+import { sameEquipment, loadLabel } from "../domain/equipment-training";
 import { Forecast } from "./types";
 
 function median(values: number[]) {
@@ -23,7 +23,9 @@ export function forecastExercise(
         s.finishedAt &&
         s.exercises.some(
           (e) =>
-            e.exercise.id === exercise.id && sameEquipment(e.exercise,exercise) && e.sets.some((set) => set.done),
+            e.exercise.id === exercise.id &&
+            sameEquipment(e.exercise, exercise) &&
+            e.sets.some((set) => set.done),
         ),
     )
     .sort((a, b) => Date.parse(a.finishedAt!) - Date.parse(b.finishedAt!));
@@ -83,8 +85,26 @@ export function forecastExercise(
     improvements.every((n) => n > 0)
       ? median(improvements)
       : null;
-  const ready = next.status === "increase";
+  const link = exercise.equipment;
+  const available =
+    !link ||
+    state.profiles
+      .find((p) => p.id === routine.profileId)
+      ?.gym?.equipment.some(
+        (e) =>
+          e.id === link.snapshot.id &&
+          e.active &&
+          e.verification.status === "confirmed",
+      );
+  const loadKnown =
+    !link ||
+    (link.snapshot.load.unit !== "unknown" &&
+      !["unknown", "assistance"].includes(link.snapshot.load.convention) &&
+      link.snapshot.load.increment !== undefined);
+  const canProgress = available && loadKnown;
+  const ready = canProgress && next.status === "increase";
   const eligible =
+    canProgress &&
     full &&
     uniform &&
     performance?.technique &&
@@ -109,6 +129,9 @@ export function forecastExercise(
     "Mantener una técnica cómoda.",
   ];
   let explanation = next.reason;
+  if (!canProgress)
+    explanation =
+      "Falta confirmar que el equipo esté disponible, su unidad, convención e incremento. No evaluamos una subida automática para cargas desconocidas o de asistencia.";
   if (basis === "scenario")
     explanation = `Faltan ${remaining} repeticiones en total para completar el rango. Si sumaras una repetición total por sesión del ejercicio, cumplirías el rango en unas ${sessionsToQualify} sesiones y podrías evaluar la subida en la siguiente. No es una predicción de rendimiento.`;
   if (basis === "observed")
@@ -116,13 +139,15 @@ export function forecastExercise(
   if (!ownHistory.length && history.length)
     explanation = `Estos datos son de ejemplo, no tu rendimiento real. ${explanation}`;
   return {
-    loadLabel:loadLabel(exercise),
+    loadLabel: loadLabel(exercise),
     exerciseId: exercise.id,
     exercise: exercise.name,
     routine: routine.name,
     sample: !ownHistory.length && history.length > 0,
     currentWeight: weight,
-    nextWeight: Math.round((weight + exercise.increment) * 100) / 100,
+    nextWeight: canProgress
+      ? Math.round((weight + exercise.increment) * 100) / 100
+      : weight,
     currentReps: completed.map((s) => s.reps),
     targetReps: `${exercise.sets} × ${exercise.maxReps}`,
     missingReps: remaining,

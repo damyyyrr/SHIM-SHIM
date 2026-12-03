@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useApp } from '../data/AppContext';
-import { Exercise, Routine, id, numberLabel } from '../domain/types';
-import { lastPerformance, suggestProgression, validateExercise } from '../domain/training';
+import React, { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useApp } from "../data/AppContext";
+import { Exercise, Routine, id, numberLabel } from "../domain/types";
+import {
+  lastPerformance,
+  suggestProgression,
+  validateExercise,
+} from "../domain/training";
 import {
   Badge,
   Button,
@@ -17,23 +21,35 @@ import {
   Sheet,
   shared,
   T,
-} from '../ui/components';
-import { colors as c, fonts as f } from '../ui/theme';
-import {confirmedEquipment}from'../domain/gym';
-import {loadLabel,equipmentGuidance}from'../domain/equipment-training';
+} from "../ui/components";
+import { colors as c, fonts as f } from "../ui/theme";
+import { cloneData } from "../domain/clone";
+import { confirmedEquipment } from "../domain/gym";
+import { loadLabel, equipmentGuidance } from "../domain/equipment-training";
 
-export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => void }) {
-  const { state, profile, activeSession, saveRoutine, deleteRoutine } = useApp();
+export function RoutinesScreen({
+  onStart,
+}: {
+  onStart: (routine?: Routine) => void;
+}) {
+  const { state, profile, activeSession, saveRoutine, deleteRoutine } =
+    useApp();
   const routines = state.routines.filter((r) => r.profileId === profile.id);
   const [editing, setEditing] = useState<Routine | null>(null);
   const [deleting, setDeleting] = useState<Routine | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   function edit(routine?: Routine) {
-    setError('');
+    setError("");
     setEditing(
       routine
         ? { ...routine, exercises: routine.exercises.map((e) => ({ ...e })) }
-        : { id: id(), profileId: profile.id, name: '', focus: '', exercises: [] },
+        : {
+            id: id(),
+            profileId: profile.id,
+            name: "",
+            focus: "",
+            exercises: [],
+          },
     );
   }
   function patchExercise(index: number, patch: Partial<Exercise>) {
@@ -56,7 +72,7 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
             ...current.exercises,
             {
               id: id(),
-              name: '',
+              name: "",
               sets: 3,
               minReps: 8,
               maxReps: 12,
@@ -64,7 +80,7 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
               increment: 2.5,
               targetRir: 2,
               restSeconds: 90,
-              notes: '',
+              notes: "",
             },
           ],
         },
@@ -73,11 +89,11 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
   function save() {
     if (!editing) return;
     if (!editing.name.trim()) {
-      setError('Poné un nombre a tu rutina.');
+      setError("Poné un nombre a tu rutina.");
       return;
     }
     if (!editing.exercises.length) {
-      setError('Agregá al menos un ejercicio.');
+      setError("Agregá al menos un ejercicio.");
       return;
     }
     for (const [i, exercise] of editing.exercises.entries()) {
@@ -102,11 +118,17 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
       >
         Mis rutinas
       </Heading>
-      <Button icon="add" onPress={() => edit()} style={{ alignSelf: 'flex-start' }}>
+      <Button
+        icon="add"
+        onPress={() => edit()}
+        style={{ alignSelf: "flex-start" }}
+      >
         Crear rutina
       </Button>
       {activeSession && (
-        <Card style={{ backgroundColor: c.lilacSoft, borderColor: 'transparent' }}>
+        <Card
+          style={{ backgroundColor: c.lilacSoft, borderColor: "transparent" }}
+        >
           <T style={{ fontFamily: f.bold }}>
             Tenés una sesión en curso: {activeSession.routineName}
           </T>
@@ -114,7 +136,10 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
             variant="secondary"
             icon="play"
             onPress={() =>
-              onStart(routines.find((r) => r.id === activeSession.routineId) ?? routines[0])
+              onStart(
+                routines.find((r) => r.id === activeSession.routineId) ??
+                  routines[0],
+              )
             }
           >
             Continuar sesión
@@ -131,7 +156,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
       {routines.map((routine, ri) => (
         <Card key={routine.id}>
           <View style={shared.between}>
-            <Badge icon="barbell-outline">{routine.exercises.length} ejercicios</Badge>
+            <Badge icon="barbell-outline">
+              {routine.exercises.length} ejercicios
+            </Badge>
             <IconButton
               icon="ellipsis-horizontal"
               label={`Editar ${routine.name}`}
@@ -141,7 +168,7 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
           <View>
             <T style={s.routineTitle}>{routine.name}</T>
             <T muted style={{ fontSize: 12 }}>
-              {routine.focus || 'Tu entrenamiento personalizado'}
+              {routine.focus || "Tu entrenamiento personalizado"}
             </T>
           </View>
           <View>
@@ -162,32 +189,46 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   ]}
                 >
                   <View style={s.exerciseIndex}>
-                    <T style={{ fontFamily: f.bold, fontSize: 11, color: c.muted }}>
-                      {String(i + 1).padStart(2, '0')}
+                    <T
+                      style={{
+                        fontFamily: f.bold,
+                        fontSize: 11,
+                        color: c.muted,
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
                     </T>
                   </View>
                   <View style={{ flex: 1, gap: 2 }}>
                     <T style={{ fontFamily: f.medium }}>{exercise.name}</T>
                     <T muted style={{ fontSize: 11 }}>
-                      {exercise.sets} × {exercise.minReps}–{exercise.maxReps} reps ·{' '}
-                      {exercise.restSeconds} s de descanso
+                      {exercise.sets} × {exercise.minReps}–{exercise.maxReps}{" "}
+                      reps · {exercise.restSeconds} s de descanso
                     </T>
                   </View>
                   <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-                    {numberLabel(suggestion.weight)}{' '}
+                    {numberLabel(suggestion.weight)}{" "}
                     <T muted style={{ fontSize: 10 }}>
-                      kg
+                      {loadLabel(exercise)}
                     </T>
                   </T>
                 </View>
               );
             })}
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button icon="play" onPress={() => onStart(routine)} style={{ flex: 1 }}>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Button
+              icon="play"
+              onPress={() => onStart(routine)}
+              style={{ flex: 1 }}
+            >
               Empezar
             </Button>
-            <Button variant="secondary" icon="create-outline" onPress={() => edit(routine)}>
+            <Button
+              variant="secondary"
+              icon="create-outline"
+              onPress={() => edit(routine)}
+            >
               Editar
             </Button>
             <IconButton
@@ -206,7 +247,11 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
       ))}
       <Sheet
         visible={!!editing}
-        title={routines.some((r) => r.id === editing?.id) ? 'Editar rutina' : 'Tu nueva rutina'}
+        title={
+          routines.some((r) => r.id === editing?.id)
+            ? "Editar rutina"
+            : "Tu nueva rutina"
+        }
         onClose={() => setEditing(null)}
         footer={
           <Button onPress={save} icon="checkmark">
@@ -253,7 +298,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                       onPress={() =>
                         setEditing({
                           ...editing,
-                          exercises: editing.exercises.filter((_, j) => j !== i),
+                          exercises: editing.exercises.filter(
+                            (_, j) => j !== i,
+                          ),
                         })
                       }
                     />
@@ -266,9 +313,39 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   placeholder="Por ejemplo: Press de banca"
                   maxLength={150}
                 />
-                <T muted>{loadLabel(exercise)}. {equipmentGuidance(exercise)}</T>
-                <Button variant="ghost" onPress={()=>patchExercise(i,{equipment:undefined})}>Sin equipo vinculado · kg</Button>
-                {confirmedEquipment(profile.gym).map(e=><Button key={e.id} variant={exercise.equipment?.snapshot.id===e.id?'primary':'secondary'} onPress={()=>patchExercise(i,{equipment:{gymId:profile.gym!.id,snapshot:structuredClone(e)},initialWeight:0,...(e.load.increment?{increment:e.load.increment}:{})})}>{e.name} · {e.load.unit}</Button>)}
+                <T muted>
+                  {loadLabel(exercise)}. {equipmentGuidance(exercise)}
+                </T>
+                <Button
+                  variant="ghost"
+                  onPress={() => patchExercise(i, { equipment: undefined })}
+                >
+                  Sin equipo vinculado · kg
+                </Button>
+                {confirmedEquipment(profile.gym).map((e) => (
+                  <Button
+                    key={e.id}
+                    variant={
+                      exercise.equipment?.snapshot.id === e.id
+                        ? "primary"
+                        : "secondary"
+                    }
+                    onPress={() =>
+                      patchExercise(i, {
+                        equipment: {
+                          gymId: profile.gym!.id,
+                          snapshot: cloneData(e),
+                        },
+                        initialWeight: 0,
+                        ...(e.load.increment
+                          ? { increment: e.load.increment }
+                          : {}),
+                      })
+                    }
+                  >
+                    {e.name} · {e.load.unit}
+                  </Button>
+                ))}
                 <View style={shared.row}>
                   <NumberField
                     label="Series"
@@ -299,7 +376,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   <NumberField
                     label={`Carga inicial · ${loadLabel(exercise)}`}
                     value={exercise.initialWeight}
-                    onChange={(initialWeight) => patchExercise(i, { initialWeight })}
+                    onChange={(initialWeight) =>
+                      patchExercise(i, { initialWeight })
+                    }
                   />
                   <NumberField
                     label={`Incremento · ${loadLabel(exercise)}`}
@@ -313,7 +392,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   <NumberField
                     label="Descanso · segundos"
                     value={exercise.restSeconds}
-                    onChange={(restSeconds) => patchExercise(i, { restSeconds })}
+                    onChange={(restSeconds) =>
+                      patchExercise(i, { restSeconds })
+                    }
                     max={1800}
                     integer
                   />
@@ -326,8 +407,9 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
                   />
                 </View>
                 <T style={shared.helper}>
-                  RIR: cuántas repeticiones más sentís que podrías hacer al terminar una serie. Es
-                  una condición para sugerir una subida de carga.
+                  RIR: cuántas repeticiones más sentís que podrías hacer al
+                  terminar una serie. Es una condición para sugerir una subida
+                  de carga.
                 </T>
                 <Field
                   label="Notas (opcional)"
@@ -357,7 +439,7 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
       </Sheet>
       <Confirm
         visible={!!deleting}
-        title={`¿Eliminar ${deleting?.name ?? 'rutina'}?`}
+        title={`¿Eliminar ${deleting?.name ?? "rutina"}?`}
         detail="Tu historial de entrenamientos se conserva."
         onClose={() => setDeleting(null)}
         onConfirm={() => {
@@ -369,15 +451,30 @@ export function RoutinesScreen({ onStart }: { onStart: (routine?: Routine) => vo
   );
 }
 const s = StyleSheet.create({
-  routineTitle: { fontFamily: f.display, fontSize: 28, lineHeight: 36, letterSpacing: -0.5 },
-  exerciseRow: { paddingVertical: 13, gap: 10, flexDirection: 'row', alignItems: 'center' },
+  routineTitle: {
+    fontFamily: f.display,
+    fontSize: 28,
+    lineHeight: 36,
+    letterSpacing: -0.5,
+  },
+  exerciseRow: {
+    paddingVertical: 13,
+    gap: 10,
+    flexDirection: "row",
+    alignItems: "center",
+  },
   exerciseIndex: {
     backgroundColor: c.background,
     borderRadius: 10,
     width: 31,
     height: 34,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  editExercise: { backgroundColor: c.greenPale, borderRadius: 18, padding: 15, gap: 13 },
+  editExercise: {
+    backgroundColor: c.greenPale,
+    borderRadius: 18,
+    padding: 15,
+    gap: 13,
+  },
 });

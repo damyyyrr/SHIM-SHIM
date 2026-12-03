@@ -50,7 +50,7 @@ export type AssistantAction = {
   forecasts?: Forecast[];
 };
 export type AssistantResponse = {
-  usage?: import('./usage').AIUsage;
+  usage?: import("./usage").AIUsage;
   mode?: "general" | "food" | "coach";
   text: string;
   actions: AssistantAction[];

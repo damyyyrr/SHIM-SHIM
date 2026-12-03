@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import {loadLabel,equipmentGuidance}from'../domain/equipment-training';
-import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { useApp } from '../data/AppContext';
-import { Session, numberLabel } from '../domain/types';
+import React, { useEffect, useState } from "react";
+import { loadLabel, equipmentGuidance } from "../domain/equipment-training";
+import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { useApp } from "../data/AppContext";
+import { Session, numberLabel } from "../domain/types";
 import {
   completedSets,
   lastPerformance,
   sessionVolume,
   suggestProgression,
-} from '../domain/training';
+} from "../domain/training";
 import {
   Badge,
   Button,
@@ -24,9 +24,9 @@ import {
   Sheet,
   shared,
   T,
-} from '../ui/components';
-import { colors as c, fonts as f } from '../ui/theme';
-import { Pet } from '../ui/Pet';
+} from "../ui/components";
+import { colors as c, fonts as f } from "../ui/theme";
+import { Pet } from "../ui/Pet";
 
 export function WorkoutScreen({
   onBack,
@@ -67,12 +67,19 @@ export function WorkoutScreen({
   if (finished) {
     const minutes = Math.max(
       1,
-      Math.round((Date.parse(finished.finishedAt!) - Date.parse(finished.startedAt)) / 60000),
+      Math.round(
+        (Date.parse(finished.finishedAt!) - Date.parse(finished.startedAt)) /
+          60000,
+      ),
     );
     return (
       <View style={shared.page}>
-        <View style={{ alignItems: 'center', paddingTop: 15, gap: 14 }}>
-          <Badge icon="sparkles-outline" background={c.lilacSoft} color={c.lilacInk}>
+        <View style={{ alignItems: "center", paddingTop: 15, gap: 14 }}>
+          <Badge
+            icon="sparkles-outline"
+            background={c.lilacSoft}
+            color={c.lilacInk}
+          >
             UN PASITO MÁS
           </Badge>
           <Pet size={165} mood="celebrate" />
@@ -96,7 +103,9 @@ export function WorkoutScreen({
               </T>
             </View>
             <View style={s.summaryItem}>
-              <T style={s.summaryValue}>{numberLabel(sessionVolume(finished), 0)}</T>
+              <T style={s.summaryValue}>
+                {numberLabel(sessionVolume(finished), 0)}
+              </T>
               <T muted style={{ fontSize: 11 }}>
                 kg de volumen
               </T>
@@ -111,13 +120,20 @@ export function WorkoutScreen({
             return (
               <Card key={item.exercise.id}>
                 <View style={shared.between}>
-                  <T style={{ fontFamily: f.bold, flex: 1 }}>{item.exercise.name}</T>
-                  <Badge icon={next.status === 'increase' ? 'trending-up' : 'repeat'}>
-                    {next.status === 'increase' ? 'Subir carga' : 'Seguir construyendo'}
+                  <T style={{ fontFamily: f.bold, flex: 1 }}>
+                    {item.exercise.name}
+                  </T>
+                  <Badge
+                    icon={next.status === "increase" ? "trending-up" : "repeat"}
+                  >
+                    {next.status === "increase"
+                      ? "Subir carga"
+                      : "Seguir construyendo"}
                   </Badge>
                 </View>
                 <T style={s.nextLoad}>
-                  {numberLabel(next.weight)} kg <T muted>· {next.reps.join(' / ')} reps</T>
+                  {numberLabel(next.weight)} {loadLabel(item.exercise)}{" "}
+                  <T muted>· {next.reps.join(" / ")} reps</T>
                 </T>
                 <T muted style={{ fontSize: 12 }}>
                   {next.reason}
@@ -148,9 +164,15 @@ export function WorkoutScreen({
   const previous = lastPerformance(state.sessions, profile.id, item.exercise);
   const suggestion = suggestProgression(item.exercise, previous);
   const doneCount = completedSets(session);
-  const totalSets = session.exercises.reduce((sum, e) => sum + e.sets.length, 0);
-  const remaining = Math.max(0, Math.ceil(((session.restEndsAt ?? 0) - now) / 1000));
-  const timerText = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+  const totalSets = session.exercises.reduce(
+    (sum, e) => sum + e.sets.length,
+    0,
+  );
+  const remaining = Math.max(
+    0,
+    Math.ceil(((session.restEndsAt ?? 0) - now) / 1000),
+  );
+  const timerText = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`;
   function toggleSet(si: number) {
     const done = !item.sets[si].done;
     updateSet(index, si, { done });
@@ -160,7 +182,12 @@ export function WorkoutScreen({
   return (
     <View style={shared.page}>
       <View style={shared.between}>
-        <Button variant="ghost" icon="arrow-back" onPress={onBack} style={{ paddingHorizontal: 0 }}>
+        <Button
+          variant="ghost"
+          icon="arrow-back"
+          onPress={onBack}
+          style={{ paddingHorizontal: 0 }}
+        >
           Mi entrenamiento
         </Button>
         <Badge icon="cloud-done-outline">Sesión en curso</Badge>
@@ -180,7 +207,11 @@ export function WorkoutScreen({
             {Math.round((doneCount / totalSets) * 100)} %
           </T>
         </View>
-        <Meter label="Series completadas" value={doneCount} target={totalSets} />
+        <Meter
+          label="Series completadas"
+          value={doneCount}
+          target={totalSets}
+        />
       </View>
       <ScrollView
         horizontal
@@ -197,14 +228,25 @@ export function WorkoutScreen({
               onPress={() => setIndex(i)}
               style={[
                 s.exerciseTab,
-                i === index && { backgroundColor: c.green, borderColor: c.green },
+                i === index && {
+                  backgroundColor: c.green,
+                  borderColor: c.green,
+                },
               ]}
             >
               {complete && (
-                <Icon name="checkmark-circle" size={16} color={i === index ? c.paper : c.green} />
+                <Icon
+                  name="checkmark-circle"
+                  size={16}
+                  color={i === index ? c.paper : c.green}
+                />
               )}
               <T
-                style={{ fontSize: 12, fontFamily: f.bold, color: i === index ? c.paper : c.muted }}
+                style={{
+                  fontSize: 12,
+                  fontFamily: f.bold,
+                  color: i === index ? c.paper : c.muted,
+                }}
               >
                 {i + 1}. {exercise.exercise.name}
               </T>
@@ -214,7 +256,14 @@ export function WorkoutScreen({
       </ScrollView>
       <Card>
         <View style={shared.between}>
-          <T style={{ fontFamily: f.display, fontSize: 25, lineHeight: 31, flex: 1 }}>
+          <T
+            style={{
+              fontFamily: f.display,
+              fontSize: 25,
+              lineHeight: 31,
+              flex: 1,
+            }}
+          >
             {item.exercise.name}
           </T>
           <Badge>
@@ -228,34 +277,48 @@ export function WorkoutScreen({
               ? `Última vez: ${numberLabel(previous.sets.find((set) => set.done)!.weight)} ${loadLabel(item.exercise)} · ${previous.sets
                   .filter((set) => set.done)
                   .map((set) => set.reps)
-                  .join(' / ')} reps`
-              : 'Tu primera sesión en este ejercicio.'}
+                  .join(" / ")} reps`
+              : "Tu primera sesión en este ejercicio."}
           </T>
         </View>
         <View style={s.prescription}>
           <View style={shared.row}>
             <Icon name="trending-up-outline" size={18} color={c.green} />
             <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-              Hoy: {numberLabel(suggestion.weight)} {loadLabel(item.exercise)} · {suggestion.reps.join(' / ')}
+              Hoy: {numberLabel(suggestion.weight)} {loadLabel(item.exercise)} ·{" "}
+              {suggestion.reps.join(" / ")}
             </T>
           </View>
-          <T style={{ fontSize: 12, lineHeight: 18, color: c.green }}>{suggestion.reason}</T>
+          <T style={{ fontSize: 12, lineHeight: 18, color: c.green }}>
+            {suggestion.reason}
+          </T>
         </View>
-        {item.exercise.equipment && <T muted style={{fontSize:12}}>{equipmentGuidance(item.exercise)}</T>}
+        {item.exercise.equipment && (
+          <T muted style={{ fontSize: 12 }}>
+            {equipmentGuidance(item.exercise)}
+          </T>
+        )}
         {item.exercise.notes ? (
           <T muted style={{ fontSize: 12 }}>
             {item.exercise.notes}
           </T>
         ) : null}
         {item.sets.map((set, si) => (
-          <View key={set.id} style={[s.setRow, set.done && { backgroundColor: c.greenPale }]}>
-            <View style={{ width: 22, alignItems: 'center', paddingTop: 20 }}>
-              <T style={{ color: c.muted, fontFamily: f.bold, fontSize: 12 }}>{si + 1}</T>
+          <View
+            key={set.id}
+            style={[s.setRow, set.done && { backgroundColor: c.greenPale }]}
+          >
+            <View style={{ width: 22, alignItems: "center", paddingTop: 20 }}>
+              <T style={{ color: c.muted, fontFamily: f.bold, fontSize: 12 }}>
+                {si + 1}
+              </T>
             </View>
             <NumberField
               label={`${loadLabel(item.exercise)} · ${si + 1}`}
               value={set.weight}
-              onChange={(weight) => updateSet(index, si, { weight, done: false })}
+              onChange={(weight) =>
+                updateSet(index, si, { weight, done: false })
+              }
             />
             <NumberField
               label={`Reps · serie ${si + 1}`}
@@ -269,11 +332,13 @@ export function WorkoutScreen({
               <T style={{ fontSize: 11, color: c.muted }}>RIR</T>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Esfuerzo de la serie ${si + 1}: ${set.rir === null ? 'sin registrar' : set.rir + ' repeticiones en reserva'}`}
+                accessibilityLabel={`Esfuerzo de la serie ${si + 1}: ${set.rir === null ? "sin registrar" : set.rir + " repeticiones en reserva"}`}
                 onPress={() => setRirSet(si)}
                 style={s.rir}
               >
-                <T style={{ fontFamily: f.bold }}>{set.rir === null ? '—' : set.rir}</T>
+                <T style={{ fontFamily: f.bold }}>
+                  {set.rir === null ? "—" : set.rir}
+                </T>
               </Pressable>
             </View>
             <Pressable
@@ -286,26 +351,32 @@ export function WorkoutScreen({
                 set.done && { backgroundColor: c.green, borderColor: c.green },
               ]}
             >
-              <Icon name="checkmark" color={set.done ? c.paper : c.muted} size={20} />
+              <Icon
+                name="checkmark"
+                color={set.done ? c.paper : c.muted}
+                size={20}
+              />
             </Pressable>
           </View>
         ))}
         <View style={[shared.between, { paddingTop: 8 }]}>
           <View style={{ flex: 1, gap: 3 }}>
-            <T style={{ fontSize: 12, fontFamily: f.medium }}>La técnica se sintió cómoda</T>
+            <T style={{ fontSize: 12, fontFamily: f.medium }}>
+              La técnica se sintió cómoda
+            </T>
             <T style={shared.helper}>Se tiene en cuenta para la progresión.</T>
           </View>
           <Switch
             accessibilityLabel="La técnica se sintió cómoda"
             value={item.technique}
             onValueChange={(value) => setTechnique(index, value)}
-            trackColor={{ false: c.border, true: '#91B59B' }}
-            thumbColor={item.technique ? c.green : '#FFFFFF'}
+            trackColor={{ false: c.border, true: "#91B59B" }}
+            thumbColor={item.technique ? c.green : "#FFFFFF"}
           />
         </View>
         <T style={{ fontSize: 11, color: c.muted, lineHeight: 17 }}>
-          RIR = repeticiones que sentís que te quedaban. Si no lo registrás, la app no propone subir
-          la carga.
+          RIR = repeticiones que sentís que te quedaban. Si no lo registrás, la
+          app no propone subir la carga.
         </T>
       </Card>
       {remaining > 0 && (
@@ -313,8 +384,13 @@ export function WorkoutScreen({
           <View style={shared.row}>
             <Icon name="timer-outline" color={c.green} size={26} />
             <View>
-              <T style={{ fontSize: 11, color: c.green }}>Respirá. Te lo ganaste.</T>
-              <T accessibilityLabel={`Descanso: ${remaining} segundos`} style={s.time}>
+              <T style={{ fontSize: 11, color: c.green }}>
+                Respirá. Te lo ganaste.
+              </T>
+              <T
+                accessibilityLabel={`Descanso: ${remaining} segundos`}
+                style={s.time}
+              >
                 {timerText}
               </T>
             </View>
@@ -322,7 +398,9 @@ export function WorkoutScreen({
           <View style={shared.row}>
             <Button
               variant="secondary"
-              onPress={() => setRest(Math.max(Date.now(), session.restEndsAt ?? 0) + 30_000)}
+              onPress={() =>
+                setRest(Math.max(Date.now(), session.restEndsAt ?? 0) + 30_000)
+              }
               style={{ paddingHorizontal: 12 }}
             >
               +30 s
@@ -360,7 +438,9 @@ export function WorkoutScreen({
       <Button
         icon="checkmark-circle-outline"
         disabled={doneCount === 0}
-        onPress={() => (doneCount < totalSets ? setConfirmFinish(true) : finishWorkout())}
+        onPress={() =>
+          doneCount < totalSets ? setConfirmFinish(true) : finishWorkout()
+        }
       >
         Terminar y guardar sesión
       </Button>
@@ -372,8 +452,11 @@ export function WorkoutScreen({
         title="¿Cuántas más podrías hacer?"
         onClose={() => setRirSet(null)}
       >
-        <T muted>Elegí las repeticiones que sentís que te quedaban al terminar esta serie.</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <T muted>
+          Elegí las repeticiones que sentís que te quedaban al terminar esta
+          serie.
+        </T>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((rir) => (
             <Button
               key={rir}
@@ -416,8 +499,9 @@ export function WorkoutScreen({
         onClose={() => setConfirmFinish(false)}
       >
         <T muted>
-          Registraste {doneCount} de {totalSets} series. Guardaremos las que completaste; las demás
-          no suman al volumen ni permiten una subida de carga.
+          Registraste {doneCount} de {totalSets} series. Guardaremos las que
+          completaste; las demás no suman al volumen ni permiten una subida de
+          carga.
         </T>
         <Button onPress={finishWorkout} icon="checkmark">
           Guardar sesión parcial
@@ -431,8 +515,8 @@ export function WorkoutScreen({
 }
 const s = StyleSheet.create({
   exerciseTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     paddingHorizontal: 14,
     minHeight: 44,
@@ -441,11 +525,16 @@ const s = StyleSheet.create({
     borderColor: c.border,
     backgroundColor: c.paper,
   },
-  previous: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  prescription: { backgroundColor: c.greenSoft, padding: 14, borderRadius: 15, gap: 7 },
+  previous: { flexDirection: "row", alignItems: "center", gap: 7 },
+  prescription: {
+    backgroundColor: c.greenSoft,
+    padding: 14,
+    borderRadius: 15,
+    gap: 7,
+  },
   setRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 7,
     marginHorizontal: -9,
     padding: 7,
@@ -457,8 +546,8 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: c.border,
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: c.paper,
   },
   completeSet: {
@@ -467,16 +556,16 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: c.border,
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginTop: 24,
   },
   timer: {
     backgroundColor: c.greenSoft,
-    borderColor: 'transparent',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    borderColor: "transparent",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
   },
   time: {
@@ -484,9 +573,14 @@ const s = StyleSheet.create({
     fontSize: 28,
     lineHeight: 34,
     color: c.green,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
-  summary: { flexDirection: 'row', gap: 10, justifyContent: 'space-between', flexWrap: 'wrap' },
+  summary: {
+    flexDirection: "row",
+    gap: 10,
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+  },
   summaryItem: { flex: 1, minWidth: 75, gap: 2 },
   summaryValue: { fontFamily: f.display, fontSize: 28, lineHeight: 36 },
   nextLoad: { fontFamily: f.display, fontSize: 23, lineHeight: 31 },

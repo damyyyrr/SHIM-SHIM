@@ -233,10 +233,11 @@ function Shell() {
         <T muted>Preparando tu espacio…</T>
       </View>
     );
-  const assistantPage =
-    page === "mimo" || page === "food-chat";
+  const assistantPage = page === "mimo" || page === "food-chat";
   const currentPage = assistantPage
-    ? page === "food-chat" ? "meals" : "routines"
+    ? page === "food-chat"
+      ? "meals"
+      : "routines"
     : page === "workout"
       ? "routines"
       : page;
@@ -446,8 +447,24 @@ function Shell() {
               key={profile.id}
               style={{ width: "100%", maxWidth: 920, alignSelf: "center" }}
             >
-              {page === "home" && <HomeScreen navigate={navigate} onProfile={() => setProfileOpen(true)} />}
-              {page === "routines" && <><Button variant="secondary" icon="sparkles-outline" onPress={() => navigate("mimo")}>Consultar a mi coach</Button><RoutinesScreen onStart={start} /></>}
+              {page === "home" && (
+                <HomeScreen
+                  navigate={navigate}
+                  onProfile={() => setProfileOpen(true)}
+                />
+              )}
+              {page === "routines" && (
+                <>
+                  <Button
+                    variant="secondary"
+                    icon="sparkles-outline"
+                    onPress={() => navigate("mimo")}
+                  >
+                    Consultar a mi coach
+                  </Button>
+                  <RoutinesScreen onStart={start} />
+                </>
+              )}
               {page === "workout" && (
                 <WorkoutScreen
                   onBack={() => navigate("home")}

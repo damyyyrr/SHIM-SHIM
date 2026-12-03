@@ -1,6 +1,6 @@
 # SHIM-SHIM
 
-App de gimnasio en React Native, Expo y TypeScript para Android, iOS y web. Mimo es la entrada principal: una conversación que consulta datos reales y ejecuta herramientas sobre el perfil activo. La dirección visual Compañero usa verdes suaves, tipografía redondeada y una mascota animada.
+App de gimnasio en React Native, Expo y TypeScript para Android, iOS y web. La navegación reúne Hoy, Comidas, Entrenar e Historial. Mimo ayuda a registrar alimentos y actúa como coach del perfil activo. La dirección visual Compañero usa verdes suaves, tipografía redondeada y una mascota animada.
 
 ## Probar online
 
@@ -12,20 +12,15 @@ En **Perfil → Tu gimnasio** se puede preparar el catálogo de Smart Fit Ciudad
 
 ## Conversar con Mimo
 
-En **Comidas → Registrar con Mimo** hay un modo dedicado a alimentos: busca productos, calcula porciones, registra y corrige cantidades con fuente visible. Si falta el tamaño del paquete pregunta antes de guardar; las estimaciones quedan como propuestas. Ver [datos y fuentes](docs/food-data.md) y [flujo de comidas](docs/food-chat.md). La nueva navegación Hoy/Comidas/Entrenamiento se implementa por separado en el issue #6.
+En **Comidas → Registrar con Mimo** busca alimentos, pregunta por el envase o cantidad que falta y calcula con fuentes. Permite favoritos, alias, recetas con rendimiento, repetición y correcciones que conservan historia. También hay código de barras, foto de etiqueta y dictado; la foto del plato es experimental. Fotos y audio se envían a Groq solo al elegir analizarlos/transcribirlos; sus resultados se revisan antes de guardar.
 
-- «Según mi rutina, ¿cuándo podría subir el peso?» consulta las progresiones y muestra el cálculo por ejercicio.
-- «Cambiá el descanso de press banca a 120 segundos» modifica el ejercicio y muestra lo aplicado.
-- «Empezá mi rutina de torso», «Registrá la primera serie de banca: 60 kilos, 10 repeticiones, RIR 2» y «Terminá el entrenamiento» manejan una sesión real.
-- «Registrá mi almuerzo: una porción, 600 kcal, 40 g de proteína, 70 g de carbohidratos y 18 g de grasas» guarda una comida con los valores indicados.
-- «Proponeme cambios en mi rutina» prepara propuestas para aplicar o descartar.
-- También permite consultar/corregir historial, editar metas, crear/cambiar perfiles, abrir vistas y exportar/restaurar respaldos. Restaurar abre el formulario validado y requiere confirmar el reemplazo.
+En **Entrenar → Consultar a mi coach** revisa progresiones, historial real y evidencia. Puede preparar una sesión más corta, proponer cambios de rutina, reemplazar equipos confirmados o revisar la semana. Todas las modificaciones del coach requieren aplicar la tarjeta y se pueden deshacer mientras no haya conflictos. El entrenamiento y las series se registran desde sus pantallas.
 
-Las vistas de plan, comidas e historial siguen disponibles. Las consultas no cambian datos; los pedidos concretos se aplican y las eliminaciones requieren confirmación. Los cambios sobre registros del perfil actual se pueden deshacer mientras los datos no hayan cambiado después. Crear un perfil nuevo no permite eliminarlo mediante Deshacer.
+El perfil del coach incluye experiencia, días, tiempo, preferencias y tono. Para modificar su estilo se edita `server/coach-personality.ts`; para las reglas y fuentes, `server/coach-tools.ts` y `src/domain/coach-evidence.ts`. La personalización usa contexto y herramientas, no fine tuning.
 
-La IA es Groq (`openai/gpt-oss-120b`) con herramientas tipadas y validadas. El servidor limita las herramientas al dominio de la app, separa el contexto por perfil y devuelve cambios atómicos; el cliente vuelve a validar el estado antes de guardarlo. No se envían los registros ni conversaciones de otros perfiles, salvo los nombres/IDs disponibles para cambiar de perfil. Los datos del perfil consultado y los mensajes recientes se envían a Groq para generar la respuesta.
+Groq GPT-OSS 120B maneja conversaciones; Qwen 3.8 lee imágenes y Whisper transcribe. La clave permanece en el servidor. Cada perfil conserva sus datos; el servidor limita herramientas según el modo y el cliente valida cambios atómicos antes de persistirlos. Los mensajes muestran llamadas, tokens reales y latencia cuando el proveedor informa su consumo. Las cuotas pueden variar y provocar esperas; no se activa un plan pago.
 
-La cuota gratuita puede limitar o demorar consultas. La app informa los errores y no aplica un turno incompleto ni activa planes pagos. Una recomendación generada puede ser incorrecta: revisá la tarjeta antes de aceptar propuestas.
+Ver [evidencia del coach](docs/coach-evidence.md), [habituales y recetas](docs/food-library.md), [datos de alimentos](docs/food-data.md) y [resultados y límites de evaluación](docs/evaluation.md).
 
 ## Desarrollo local
 

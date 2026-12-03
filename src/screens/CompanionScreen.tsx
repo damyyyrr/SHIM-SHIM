@@ -24,7 +24,7 @@ import { Badge, Icon, shared, T } from "../ui/components";
 import { Pet } from "../ui/Pet";
 import { colors as c, fonts as f } from "../ui/theme";
 import { Destination } from "./HomeScreen";
-import{FoodDictation}from'./FoodDictation';
+import { FoodDictation } from "./FoodDictation";
 
 const prompts = [
   {
@@ -382,7 +382,15 @@ export function CompanionScreen({
                   ))}
                 </View>
               )}
-              {message.usage && <T muted style={{fontSize:10,marginTop:10}}>{message.usage.calls} llamadas · {message.usage.inputTokens===null?'tokens no informados':`${message.usage.inputTokens} entrada / ${message.usage.outputTokens} salida`} · {(message.usage.latencyMs/1000).toFixed(1)} s</T>}
+              {message.usage && (
+                <T muted style={{ fontSize: 10, marginTop: 10 }}>
+                  {message.usage.calls} llamadas ·{" "}
+                  {message.usage.inputTokens === null
+                    ? "tokens no informados"
+                    : `${message.usage.inputTokens} entrada / ${message.usage.outputTokens} salida`}{" "}
+                  · {(message.usage.latencyMs / 1000).toFixed(1)} s
+                </T>
+              )}
             </View>
           ))}
           {busy && (
@@ -454,7 +462,15 @@ export function CompanionScreen({
               />
             </Pressable>
           </View>
-          {mode==='food'&&<FoodDictation disabled={busy} onText={text=>{setDraft(text);input.current?.focus();}}/>}
+          {mode === "food" && (
+            <FoodDictation
+              disabled={busy}
+              onText={(text) => {
+                setDraft(text);
+                input.current?.focus();
+              }}
+            />
+          )}
           <View style={s.shortcuts}>
             {[
               {

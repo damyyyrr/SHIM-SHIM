@@ -1,7 +1,7 @@
 import { z } from "zod";
-import {coachProfileSchema}from'../domain/coach-profile';
-import {equipmentLinkSchema}from'../domain/equipment-training';
-import { usageSchema } from '../assistant/usage';
+import { coachProfileSchema } from "../domain/coach-profile";
+import { equipmentLinkSchema } from "../domain/equipment-training";
+import { usageSchema } from "../assistant/usage";
 import { AppState } from "../domain/types";
 import { assistantActionSchema } from "../assistant/schema";
 import { foodSnapshotSchema, validateFoodMeal } from "../domain/food";
@@ -72,7 +72,7 @@ const stateSchema = z.object({
     .array(
       z.object({
         gym: gymCatalogSchema.optional(),
-        coach:coachProfileSchema.optional(),
+        coach: coachProfileSchema.optional(),
         foodLibrary: foodLibrarySchema.optional(),
         id: z.string().min(1),
         name: z.string().min(1).max(60),

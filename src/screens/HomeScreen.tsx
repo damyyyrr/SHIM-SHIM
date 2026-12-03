@@ -22,6 +22,7 @@ import {
 } from "../ui/components";
 import { Pet } from "../ui/Pet";
 import { colors as c, fonts as f } from "../ui/theme";
+import { loadLabel } from "../domain/equipment-training";
 export type Destination =
   "home" | "routines" | "meals" | "progress" | "mimo" | "workout" | "food-chat";
 
@@ -148,7 +149,8 @@ export function HomeScreen({
                       Tu próximo paso · {first.name}
                     </T>
                     <T style={{ fontFamily: f.bold }}>
-                      {numberLabel(suggestion.weight)} kg <T muted>·</T>{" "}
+                      {numberLabel(suggestion.weight)}{" "}
+                      {first ? loadLabel(first) : "kg"} <T muted>·</T>{" "}
                       {suggestion.reps.join(" / ")} reps
                     </T>
                   </View>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View, Linking } from "react-native";
-import {COACH_EVIDENCE}from'../domain/coach-evidence';
+import { COACH_EVIDENCE } from "../domain/coach-evidence";
+import { loadLabel } from "../domain/equipment-training";
 import { useApp } from "../data/AppContext";
 import { AssistantAction, ChangeSet, Forecast } from "./types";
 import { numberLabel, MealEntry } from "../domain/types";
@@ -100,23 +101,56 @@ function describeChange(change: ChangeSet) {
       lines.push(`Quitar ${before?.name ?? before?.routineName ?? "registro"}`);
       continue;
     }
-    if (patch.collection === "routines") {
+    if (patch.collection === "activeSessions") {
+      lines.push(`Solo esta sesión · ${after.routineName}`);
+      for (const item of after.exercises ?? [])
+        lines.push(
+          `${item.exercise.name}: ${item.sets.length} series · ${item.sets.map((s: any) => `${s.weight} ${loadLabel(item.exercise)} × ${s.reps}`).join(" / ")}`,
+        );
+      for (const item of before?.exercises ?? [])
+        if (
+          !after.exercises.some((e: any) => e.exercise.id === item.exercise.id)
+        )
+          lines.push(
+            `Hoy omitimos ${item.exercise.name}; se conserva en la rutina.`,
+          );
+    } else if (patch.collection === "routines") {
       for (const exercise of after.exercises ?? []) {
         const old = before?.exercises?.find((e: any) => e.id === exercise.id);
         if (!old)
           lines.push(
-            `${exercise.name}: ${exercise.sets} × ${exercise.minReps}–${exercise.maxReps} · ${numberLabel(exercise.initialWeight)} kg`,
+            `${exercise.name}: ${exercise.sets} × ${exercise.minReps}–${exercise.maxReps} · ${numberLabel(exercise.initialWeight)} ${loadLabel(exercise)}`,
           );
-        else
+        else {
+          if (old.equipment?.snapshot.id !== exercise.equipment?.snapshot.id)
+            lines.push(
+              `${exercise.name} · equipo: ${old.equipment?.snapshot.name ?? "sin vincular"} → ${exercise.equipment?.snapshot.name ?? "sin vincular"}`,
+            );
           for (const key of Object.keys(labels))
             if (old[key] !== exercise[key])
               lines.push(
                 `${exercise.name} · ${labels[key]}: ${old[key]} → ${exercise[key]}`,
               );
+        }
       }
       if (before && before.name !== after.name)
         lines.push(`Nombre: ${before.name} → ${after.name}`);
     } else if (patch.collection === "profiles") {
+      for (const item of after.foodLibrary ?? [])
+        if (
+          JSON.stringify(item) !==
+          JSON.stringify(
+            before?.foodLibrary?.find((v: any) => v.id === item.id),
+          )
+        )
+          lines.push(
+            `${item.kind === "recipe" ? "Receta" : "Habitual"}: ${item.name} · ${item.ingredients.length} ingredientes · rinde ${item.yieldServings} · alias: ${item.aliases.join(", ") || "ninguno"}`,
+          );
+      for (const item of before?.foodLibrary ?? [])
+        if (!after.foodLibrary?.some((v: any) => v.id === item.id))
+          lines.push(
+            `Olvidar habitual: ${item.name}; se conservan registros anteriores.`,
+          );
       for (const key of Object.keys(labels))
         if (before?.[key] !== after[key] && after[key] !== undefined)
           lines.push(`${labels[key]}: ${before?.[key] ?? "—"} → ${after[key]}`);
@@ -137,7 +171,7 @@ function describeChange(change: ChangeSet) {
         );
     }
   }
-  return lines.slice(0, 10);
+  return lines;
 }
 export function ForecastCards({ forecasts }: { forecasts: Forecast[] }) {
   const [all, setAll] = useState(false),
@@ -164,7 +198,7 @@ export function ForecastCards({ forecasts }: { forecasts: Forecast[] }) {
             <T style={{ fontFamily: f.bold, flex: 1 }}>{item.exercise}</T>
             <T style={{ fontFamily: f.bold, color: c.green }}>
               {numberLabel(item.currentWeight)} → {numberLabel(item.nextWeight)}{" "}
-              {item.loadLabel ?? 'kg'}
+              {item.loadLabel ?? "kg"}
             </T>
           </View>
           <T muted style={{ fontSize: 11 }}>
@@ -228,7 +262,38 @@ export function ActionCard({
   const { applyAssistantAction, dismissAssistantAction, undoAssistantAction } =
     useApp();
   const [error, setError] = useState("");
-  if(action.evidenceIds) return <View style={{gap:12,padding:15,borderRadius:16,backgroundColor:c.lilacSoft}}><T style={{fontFamily:f.bold}}>En qué nos apoyamos</T>{action.evidenceIds.map(key=>{const e=COACH_EVIDENCE.find(e=>e.id===key);return e?<View key={key} style={{gap:5}}><T style={{fontFamily:f.bold}}>{e.title}</T><T style={{fontSize:12}}>{e.claim}</T><T muted style={{fontSize:11}}>{e.limitations}</T><Button variant="ghost" onPress={()=>void Linking.openURL(e.url)}>{e.authors} · {e.publishedAt?.slice(0,4)??'sin fecha'}</Button></View>:null;})}</View>;
+  const [expanded, setExpanded] = useState(false);
+  if (action.evidenceIds)
+    return (
+      <View
+        style={{
+          gap: 12,
+          padding: 15,
+          borderRadius: 16,
+          backgroundColor: c.lilacSoft,
+        }}
+      >
+        <T style={{ fontFamily: f.bold }}>En qué nos apoyamos</T>
+        {action.evidenceIds.map((key) => {
+          const e = COACH_EVIDENCE.find((e) => e.id === key);
+          return e ? (
+            <View key={key} style={{ gap: 5 }}>
+              <T style={{ fontFamily: f.bold }}>{e.title}</T>
+              <T style={{ fontSize: 12 }}>{e.claim}</T>
+              <T muted style={{ fontSize: 11 }}>
+                {e.limitations}
+              </T>
+              <Button
+                variant="ghost"
+                onPress={() => void Linking.openURL(e.url)}
+              >
+                {e.authors} · {e.publishedAt?.slice(0, 4) ?? "sin fecha"}
+              </Button>
+            </View>
+          ) : null;
+        })}
+      </View>
+    );
   if (action.foodProducts || action.foodCalculation)
     return (
       <FoodCards
@@ -285,11 +350,16 @@ export function ActionCard({
           {action.label}
         </T>
       </View>
-      {details.map((line, i) => (
+      {(expanded ? details : details.slice(0, 10)).map((line, i) => (
         <T key={i} style={{ fontSize: 12, color: c.muted }}>
           {line}
         </T>
       ))}
+      {details.length > 10 && (
+        <Button variant="ghost" onPress={() => setExpanded(!expanded)}>
+          {expanded ? "Ver menos" : "Ver todos los detalles antes de aplicar"}
+        </Button>
+      )}
       {editedMeal && action.status === "applied" && onReply && (
         <Button
           variant="ghost"

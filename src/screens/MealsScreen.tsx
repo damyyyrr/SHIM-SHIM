@@ -26,9 +26,9 @@ import {
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
 import { FoodLibrary } from "./FoodLibrary";
-import{BarcodeFood}from'./BarcodeFood';
-import{LabelFood}from'./LabelFood';
-import{PlateFood}from'./PlateFood';
+import { BarcodeFood } from "./BarcodeFood";
+import { LabelFood } from "./LabelFood";
+import { PlateFood } from "./PlateFood";
 
 export function MealsScreen({
   onTargets,
@@ -260,6 +260,17 @@ export function MealsScreen({
                         {entry.food.product.source.provider === "estimate"
                           ? "Estimación aceptada"
                           : entry.food.product.source.attribution}
+                      </T>
+                    )}
+                    {entry.food?.product.source.uncertainty && (
+                      <T muted style={{ fontSize: 11 }}>
+                        Rango por porción de la foto:{" "}
+                        {entry.food.product.source.uncertainty.caloriesMin}–
+                        {entry.food.product.source.uncertainty.caloriesMax}{" "}
+                        kcal. Registrado el punto medio × {entry.food.factor}.{" "}
+                        {entry.food.product.source.uncertainty.assumptions.join(
+                          " · ",
+                        )}
                       </T>
                     )}
                   </View>
