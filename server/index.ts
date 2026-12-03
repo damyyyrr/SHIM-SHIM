@@ -7,7 +7,7 @@ import { parseState } from "../src/data/schema";
 import { runAgent, ModelMessage, TOOL_CATALOG } from "./agent";
 import { createProvider } from "./provider";
 import { createFoodService, FoodLookupError, foodRoute } from "./foods";
-import{mediaRoute,MediaError}from'./media';
+import { mediaRoute, MediaError } from "./media";
 
 const root = process.cwd();
 if (existsSync(path.join(root, ".env")))
@@ -79,7 +79,7 @@ function allowedOrigin(req: IncomingMessage, res: ServerResponse) {
     return false;
   }
 }
-async function body(req: IncomingMessage,maxBytes=2_000_000) {
+async function body(req: IncomingMessage, maxBytes = 2_000_000) {
   const chunks: Buffer[] = [];
   let bytes = 0;
   for await (const chunk of req) {
@@ -104,9 +104,39 @@ const server = createServer(async (req, res) => {
     return;
   }
   const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
-  if(pathname.startsWith('/api/media/')&&req.method==='POST'){
-    const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});
-    try{if(!req.headers['content-type']?.includes('application/json'))throw new MediaError('Se requiere JSON.',415);const raw=await body(req,7_000_000);json(res,200,await mediaRoute(pathname,raw,{GROQ_API_KEY:process.env.GROQ_API_KEY,GROQ_VISION_MODEL:process.env.GROQ_VISION_MODEL,GROQ_TRANSCRIPTION_MODEL:process.env.GROQ_TRANSCRIPTION_MODEL},'local',controller.signal));}catch(e){json(res,e instanceof MediaError?e.status:400,{error:e instanceof MediaError?e.message:'No pudimos procesar el archivo. Revisá el formato y probá de nuevo.'});}return;
+  if (pathname.startsWith("/api/media/") && req.method === "POST") {
+    const controller = new AbortController();
+    res.on("close", () => {
+      if (!res.writableEnded) controller.abort();
+    });
+    try {
+      if (!req.headers["content-type"]?.includes("application/json"))
+        throw new MediaError("Se requiere JSON.", 415);
+      const raw = await body(req, 7_000_000);
+      json(
+        res,
+        200,
+        await mediaRoute(
+          pathname,
+          raw,
+          {
+            GROQ_API_KEY: process.env.GROQ_API_KEY,
+            GROQ_VISION_MODEL: process.env.GROQ_VISION_MODEL,
+            GROQ_TRANSCRIPTION_MODEL: process.env.GROQ_TRANSCRIPTION_MODEL,
+          },
+          "local",
+          controller.signal,
+        ),
+      );
+    } catch (e) {
+      json(res, e instanceof MediaError ? e.status : 400, {
+        error:
+          e instanceof MediaError
+            ? e.message
+            : "No pudimos procesar el archivo. Revisá el formato y probá de nuevo.",
+      });
+    }
+    return;
   }
   if (pathname.startsWith("/api/foods/") && req.method === "GET") {
     try {

@@ -3,9 +3,15 @@ import { ToolContext, executeTool, TOOL_CATALOG } from "../src/assistant/tools";
 import { AssistantAction, AssistantResponse } from "../src/assistant/types";
 import { scopeState, readableProfile } from "../src/assistant/context";
 import { createFoodService, FoodService } from "./foods";
-import { COACH_INSTRUCTIONS, COACH_TOOL_CATALOG, executeCoachTool } from './coach-tools';
-import {COACH_PERSONALITY}from'./coach-personality';
-import {retrieveEvidence,COACH_POLICY}from'../src/domain/coach-evidence';
+import {
+  COACH_INSTRUCTIONS,
+  COACH_TOOL_CATALOG,
+  executeCoachTool,
+} from "./coach-tools";
+import { COACH_PERSONALITY } from "./coach-personality";
+import { currentPainConcern, PAIN_RESPONSE } from "../src/domain/coach-safety";
+import { coachForecastSummary } from "../src/assistant/coach-summary";
+import { retrieveEvidence, COACH_POLICY } from "../src/domain/coach-evidence";
 import {
   executeFoodTool,
   FOOD_INSTRUCTIONS,
@@ -21,7 +27,7 @@ export type ToolCatalog = {
 }[];
 
 export type ModelMessage = {
-  usage?: {inputTokens:number;outputTokens:number};
+  usage?: { inputTokens: number; outputTokens: number };
   role: "system" | "user" | "assistant" | "tool";
   content: string;
   tool_name?: string;
@@ -52,17 +58,49 @@ function contextSummary(ctx: ToolContext) {
     pid = s.activeProfileId;
   return {
     date: ctx.today,
-    profile: (()=>{const p=readableProfile(s.profiles[0]);return {id:p.id,name:p.name,goal:p.goal,coach:p.coach,gym:p.gym};})(),
-    routines: s.routines.map((r) => ({
+    profile: (() => {
+      const p = readableProfile(s.profiles[0]);
+      return {
+        id: p.id,
+        name: p.name,
+        goal: p.goal,
+        coach: p.coach,
+        gym: p.gym
+          ? {
+              id: p.gym.id,
+              name: p.gym.name,
+              equipment: p.gym.equipment
+                .slice(0, 15)
+                .map((e) => ({
+                  id: e.id,
+                  name: e.name,
+                  movement: e.movement,
+                  load: e.load,
+                })),
+              omitted: Math.max(0, p.gym.equipment.length - 15),
+            }
+          : undefined,
+      };
+    })(),
+    routines: s.routines.slice(0, 6).map((r) => ({
       id: r.id,
       name: r.name,
       sample: r.sample,
-      exercises: r.exercises.map((e) => ({
+      exercises: r.exercises.slice(0, 15).map((e) => ({
         id: e.id,
         name: e.name,
         sets: e.sets,
         range: [e.minReps, e.maxReps],
-        initialWeight:e.initialWeight,increment:e.increment,targetRir:e.targetRir,equipment:e.equipment,
+        initialWeight: e.initialWeight,
+        increment: e.increment,
+        targetRir: e.targetRir,
+        equipment: e.equipment
+          ? {
+              gymId: e.equipment.gymId,
+              id: e.equipment.snapshot.id,
+              load: e.equipment.snapshot.load,
+            }
+          : undefined,
       })),
     })),
     activeWorkout: s.activeSessions[pid] ?? null,
@@ -123,6 +161,21 @@ export async function runAgent(
   signal?: AbortSignal,
   foods: FoodService = createFoodService(),
 ): Promise<AssistantResponse> {
+  signal?.throwIfAborted();
+  if (
+    input.mode === "coach" &&
+    currentPainConcern(
+      input.messages.filter((m) => m.role === "user").at(-1)?.text ?? "",
+    )
+  )
+    return {
+      mode: "coach",
+      text: PAIN_RESPONSE,
+      actions: [],
+      model: modelName,
+      requestId: input.requestId,
+      usage: { calls: 0, inputTokens: 0, outputTokens: 0, latencyMs: 0 },
+    };
   let state = scopeState(input.state);
   const ctx = (): ToolContext => ({
     state,
@@ -139,30 +192,59 @@ export async function runAgent(
   const messages: ModelMessage[] = [
     {
       role: "system",
-      content: `${input.mode === "food" ? FOOD_INSTRUCTIONS : input.mode === 'coach' ? COACH_INSTRUCTIONS : INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(input.mode === "food" ? { date: input.today, profileName: state.profiles[0].name } : contextSummary(ctx()))}`,
+      content: `${input.mode === "food" ? FOOD_INSTRUCTIONS : input.mode === "coach" ? COACH_INSTRUCTIONS : INSTRUCTIONS}\nCONTEXTO ACTUAL (datos):\n${JSON.stringify(input.mode === "food" ? { date: input.today, profileName: state.profiles[0].name } : contextSummary(ctx()))}`,
     },
     ...history,
   ];
   const actions: AssistantAction[] = [];
-  if(input.mode==='coach') {
-    const evidence=retrieveEvidence(input.messages.filter(m=>m.role==='user').at(-1)?.text??'');
-    messages.push({role:'system',content:JSON.stringify({style:COACH_PERSONALITY[state.profiles[0].coach?.tone??'gentle'],policy:COACH_POLICY,evidence,instructions:'Citas: usá solo las fuentes incluidas; no inventes URLs. Si no hay evidencia relevante, reconocé el límite. Para consejos personalizados consultá inspect_training. No prescribas dieta. Nunca apliques cambios automáticamente.'})});
-    if(evidence.length) actions.push({id:`${input.requestId}-evidence`,tool:'coach_evidence',label:'Fuentes para esta consulta',status:'read',evidenceIds:evidence.map(e=>e.id)});
+  if (input.mode === "coach") {
+    const evidence = retrieveEvidence(
+      input.messages.filter((m) => m.role === "user").at(-1)?.text ?? "",
+    );
+    messages.push({
+      role: "system",
+      content: JSON.stringify({
+        style: COACH_PERSONALITY[state.profiles[0].coach?.tone ?? "gentle"],
+        policy: COACH_POLICY,
+        evidence,
+        instructions:
+          "Citas: usá solo las fuentes incluidas; no inventes URLs. Si no hay evidencia relevante, reconocé el límite. Para consejos personalizados consultá inspect_training. No prescribas dieta. Nunca apliques cambios automáticamente.",
+      }),
+    });
+    if (evidence.length)
+      actions.push({
+        id: `${input.requestId}-evidence`,
+        tool: "coach_evidence",
+        label: "Fuentes para esta consulta",
+        status: "read",
+        evidenceIds: evidence.map((e) => e.id),
+      });
   }
   const started = Date.now();
-  let inputTokens = 0, outputTokens = 0, meteredCalls = 0;
+  let inputTokens = 0,
+    outputTokens = 0,
+    meteredCalls = 0;
   const executed = new Map<string, unknown>();
   let allowTools = true;
   for (let round = 0; round < 6; round++) {
     signal?.throwIfAborted();
     const reply = await model(messages, signal, {
       allowTools,
-      tools: input.mode === "food" ? FOOD_TOOL_CATALOG : input.mode === 'coach' ? COACH_TOOL_CATALOG : TOOL_CATALOG,
+      tools:
+        input.mode === "food"
+          ? FOOD_TOOL_CATALOG
+          : input.mode === "coach"
+            ? COACH_TOOL_CATALOG
+            : TOOL_CATALOG,
     });
     const cleanText = (reply.content ?? "")
       .replace(/<think>[\s\S]*?<\/think>/g, "")
       .trim();
-    if(reply.usage){inputTokens+=reply.usage.inputTokens;outputTokens+=reply.usage.outputTokens;meteredCalls++;}
+    if (reply.usage) {
+      inputTokens += reply.usage.inputTokens;
+      outputTokens += reply.usage.outputTokens;
+      meteredCalls++;
+    }
     if (!reply.tool_calls?.length) {
       if (!cleanText)
         throw new Error(
@@ -170,11 +252,19 @@ export async function runAgent(
         );
       return {
         ...(input.mode ? { mode: input.mode } : {}),
-        text: cleanText,
+        text:
+          input.mode === "coach" && actions.some((a) => a.forecasts)
+            ? coachForecastSummary(actions.flatMap((a) => a.forecasts ?? []))
+            : cleanText,
         actions,
         model: modelName,
         requestId: input.requestId,
-        usage: {calls:round+1,inputTokens:meteredCalls===round+1?inputTokens:null,outputTokens:meteredCalls===round+1?outputTokens:null,latencyMs:Date.now()-started},
+        usage: {
+          calls: round + 1,
+          inputTokens: meteredCalls === round + 1 ? inputTokens : null,
+          outputTokens: meteredCalls === round + 1 ? outputTokens : null,
+          latencyMs: Date.now() - started,
+        },
       };
     }
     messages.push(reply);
@@ -201,7 +291,9 @@ export async function runAgent(
                   foods,
                   signal,
                 )
-              : input.mode === 'coach' ? executeCoachTool(name, argumentsForTool, ctx()) : executeTool(name, argumentsForTool, ctx());
+              : input.mode === "coach"
+                ? executeCoachTool(name, argumentsForTool, ctx())
+                : executeTool(name, argumentsForTool, ctx());
           state = result.state;
           output = result.output;
           if (result.action) actions.push(result.action);

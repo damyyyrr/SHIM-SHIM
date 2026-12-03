@@ -341,8 +341,20 @@ test("reading or calculating does not disable the tools needed to finish a reque
   );
 });
 
-test('estimates cannot use a meal category that would disappear from the diary',async()=>{
-  const {ctx,service}=setup();
-  await assert.rejects(()=>executeFoodTool('prepare_food_estimate',{name:'Prueba',portion_description:'Una porción',nutrition:{calories:100,protein:10,carbs:10,fat:1},slot:'invisible-category'},ctx,service));
-  assert.equal(ctx.state.meals.length,0);
+test("estimates cannot use a meal category that would disappear from the diary", async () => {
+  const { ctx, service } = setup();
+  await assert.rejects(() =>
+    executeFoodTool(
+      "prepare_food_estimate",
+      {
+        name: "Prueba",
+        portion_description: "Una porción",
+        nutrition: { calories: 100, protein: 10, carbs: 10, fat: 1 },
+        slot: "invisible-category",
+      },
+      ctx,
+      service,
+    ),
+  );
+  assert.equal(ctx.state.meals.length, 0);
 });

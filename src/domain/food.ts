@@ -37,7 +37,14 @@ export const foodProductSchema = z.object({
   basis: z.enum(["100g", "100ml", "100unknown", "serving"]),
   nutrients: foodNutrientsSchema,
   source: z.object({
-    uncertainty:z.object({caloriesMin:z.number().finite().nonnegative(),caloriesMax:z.number().finite().nonnegative(),assumptions:z.array(z.string().max(250)).max(8)}).refine(v=>v.caloriesMin<=v.caloriesMax).optional(),
+    uncertainty: z
+      .object({
+        caloriesMin: z.number().finite().nonnegative(),
+        caloriesMax: z.number().finite().nonnegative(),
+        assumptions: z.array(z.string().max(250)).max(8),
+      })
+      .refine((v) => v.caloriesMin <= v.caloriesMax)
+      .optional(),
     provider: z.enum(["openfoodfacts", "usda", "label", "manual", "estimate"]),
     recordId: z.string().min(1).max(150),
     url: z.string().url().optional(),

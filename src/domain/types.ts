@@ -16,7 +16,7 @@ export type Nutrition = {
   fat: number;
 };
 export type Profile = {
-  coach?: import('./coach-profile').CoachProfile;
+  coach?: import("./coach-profile").CoachProfile;
   foodLibrary?: FoodTemplate[];
   gym?: GymCatalog;
   id: string;
@@ -26,7 +26,7 @@ export type Profile = {
   nutritionTargets: Nutrition;
 };
 export type Exercise = {
-  equipment?: import('./equipment-training').EquipmentLink;
+  equipment?: import("./equipment-training").EquipmentLink;
   id: string;
   name: string;
   sets: number;
@@ -81,7 +81,7 @@ export type MealEntry = {
   portions: number;
 };
 export type ChatMessage = {
-  usage?: import('../assistant/usage').AIUsage;
+  usage?: import("../assistant/usage").AIUsage;
   mode?: "general" | "food" | "coach";
   id: string;
   profileId: string;

@@ -155,10 +155,18 @@ export function mealFromTemplate(
     basis: "serving",
     nutrients,
     source: {
-      provider: "manual",
+      provider: template.ingredients.some(
+        (i) => i.product.source.provider === "estimate",
+      )
+        ? "estimate"
+        : "manual",
       recordId: template.id,
       retrievedAt: template.updatedAt,
-      attribution: "Receta propia · ingredientes y rendimiento confirmados",
+      attribution: template.ingredients.some(
+        (i) => i.product.source.provider === "estimate",
+      )
+        ? "Receta propia · contiene ingredientes estimados"
+        : "Receta propia · ingredientes y rendimiento confirmados",
       license: "Registro personal",
     },
   };

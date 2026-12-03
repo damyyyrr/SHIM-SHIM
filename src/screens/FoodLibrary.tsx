@@ -20,9 +20,12 @@ import {
   T,
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
+import { FoodSnapshot, calculateFood } from "../domain/food";
+import { cloneData } from "../domain/clone";
 export function FoodLibrary({ date }: { date: string }) {
   const { state, profile, saveProfile, addMeal } = useApp();
   const library = profile.foodLibrary ?? [];
+  const [ingredientsDraft, setIngredients] = useState<FoodSnapshot[]>([]);
   const [open, setOpen] = useState(false),
     [editing, setEditing] = useState<FoodTemplate | null>(null),
     [name, setName] = useState(""),
@@ -37,9 +40,7 @@ export function FoodLibrary({ date }: { date: string }) {
     .reverse();
   function save() {
     try {
-      const ingredients =
-        editing?.ingredients ??
-        selected.map((key) => recent.find((m) => m.id === key)!.food!);
+      const ingredients = ingredientsDraft;
       const item = foodTemplateSchema.parse({
         id: editing?.id ?? id(),
         name,
@@ -83,6 +84,7 @@ export function FoodLibrary({ date }: { date: string }) {
         <Button
           variant="ghost"
           onPress={() => {
+            setIngredients([]);
             setEditing(null);
             setName("");
             setAliases("");
@@ -126,6 +128,7 @@ export function FoodLibrary({ date }: { date: string }) {
               variant="ghost"
               onPress={() => {
                 setEditing(item);
+                setIngredients(cloneData(item.ingredients));
                 setName(item.name);
                 setAliases(item.aliases.join(", "));
                 setYield(item.yieldServings);
@@ -214,7 +217,46 @@ export function FoodLibrary({ date }: { date: string }) {
             onChange={setYield}
           />
         )}
-        {!editing ? (
+        {ingredientsDraft.map((item, k) => (
+          <View key={k} style={{ gap: 8 }}>
+            <T>
+              {item.product.name} · {item.quantity.unit}
+            </T>
+            <NumberField
+              label="Cantidad del ingrediente"
+              value={item.quantity.amount}
+              min={0.01}
+              max={100000}
+              onChange={(amount) => {
+                try {
+                  const next = calculateFood(item.product, {
+                    ...item.quantity,
+                    amount,
+                  });
+                  setIngredients(
+                    ingredientsDraft.map((s, i) => (i === k ? next : s)),
+                  );
+                  setError("");
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Revisá la cantidad.",
+                  );
+                }
+              }}
+            />
+            {(editing?.kind ?? "recipe") === "recipe" && (
+              <Button
+                variant="ghost"
+                onPress={() =>
+                  setIngredients(ingredientsDraft.filter((_, i) => i !== k))
+                }
+              >
+                Quitar ingrediente
+              </Button>
+            )}
+          </View>
+        ))}
+        {(editing?.kind ?? "recipe") === "recipe" && (
           <>
             <T style={shared.label}>
               Elegí los ingredientes y cantidades ya registrados
@@ -226,36 +268,24 @@ export function FoodLibrary({ date }: { date: string }) {
             {recent.map((m) => (
               <Pressable
                 key={m.id}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: selected.includes(m.id) }}
+                accessibilityRole="button"
                 onPress={() =>
-                  setSelected(
-                    selected.includes(m.id)
-                      ? selected.filter((x) => x !== m.id)
-                      : [...selected, m.id],
-                  )
+                  setIngredients([...ingredientsDraft, cloneData(m.food!)])
                 }
                 style={{
                   padding: 14,
                   borderRadius: 12,
-                  backgroundColor: selected.includes(m.id)
-                    ? c.greenSoft
-                    : c.background,
+                  backgroundColor: c.background,
                 }}
               >
                 <T>
-                  {m.name} · {m.food!.quantity.amount} {m.food!.quantity.unit} ·{" "}
+                  Agregar {m.name} · {m.food!.quantity.amount}{" "}
+                  {m.food!.quantity.unit} ·{" "}
                   {numberLabel(m.nutrition.calories, 0)} kcal
                 </T>
               </Pressable>
             ))}
           </>
-        ) : (
-          editing.ingredients.map((i, k) => (
-            <T key={k} muted>
-              {i.product.name} · {i.quantity.amount} {i.quantity.unit}
-            </T>
-          ))
         )}
         {!!error && (
           <T accessibilityRole="alert" style={shared.error}>
