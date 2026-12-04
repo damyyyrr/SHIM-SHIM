@@ -12,13 +12,14 @@ En **Perfil → Tu gimnasio** se puede preparar el catálogo de Smart Fit Ciudad
 
 ## Conversar con Mimo
 
-En **Comidas → Registrar con Mimo** busca alimentos, pregunta por el envase o cantidad que falta y calcula con fuentes. Permite favoritos, alias, recetas con rendimiento, repetición y correcciones que conservan historia. También hay código de barras, foto de etiqueta y dictado; la foto del plato es experimental. Fotos y audio se envían a Groq solo al elegir analizarlos/transcribirlos; sus resultados se revisan antes de guardar.
+En **Comidas → Registrar con Mimo** contás qué comiste en lenguaje natural. Mimo estima calorías y macros con porciones habituales y supuestos visibles, sin exigir gramos ni identificar un producto exacto. «Comí dos tostadas con queso» registra una estimación reversible; «¿cuánto tendría arroz con pollo?» solo la calcula. Se pueden corregir cantidades o ingredientes sin duplicar comidas. Favoritos, recetas y dictado siguen disponibles. Se retiraron códigos de barras, fotos de etiquetas y fotos de platos.
+
 
 En **Entrenar → Consultar a mi coach** revisa progresiones, historial real y evidencia. Puede preparar una sesión más corta, proponer cambios de rutina, reemplazar equipos confirmados o revisar la semana. Todas las modificaciones del coach requieren aplicar la tarjeta y se pueden deshacer mientras no haya conflictos. El entrenamiento y las series se registran desde sus pantallas.
 
 El perfil del coach incluye experiencia, días, tiempo, preferencias y tono. Para modificar su estilo se edita `server/coach-personality.ts`; para las reglas y fuentes, `server/coach-tools.ts` y `src/domain/coach-evidence.ts`. La personalización usa contexto y herramientas, no fine tuning.
 
-Groq GPT-OSS 120B maneja conversaciones; Qwen 3.8 lee imágenes y Whisper transcribe. La clave permanece en el servidor. Cada perfil conserva sus datos; el servidor limita herramientas según el modo y el cliente valida cambios atómicos antes de persistirlos. Los mensajes muestran llamadas, tokens reales y latencia cuando el proveedor informa su consumo. Las cuotas pueden variar y provocar esperas; no se activa un plan pago.
+Groq GPT-OSS 120B estima a partir del texto y Whisper transcribe el dictado. Los totales se suman con herramientas y la respuesta de una estimación terminada no necesita otra llamada al modelo. La clave permanece en el servidor. Cada perfil conserva sus datos; el servidor limita herramientas según el modo y el cliente valida cambios atómicos antes de persistirlos. Los mensajes muestran llamadas, tokens reales y latencia cuando el proveedor informa su consumo. Las cuotas pueden variar y provocar esperas; no se activa un plan pago.
 
 Ver [evidencia del coach](docs/coach-evidence.md), [habituales y recetas](docs/food-library.md), [datos de alimentos](docs/food-data.md) y [resultados y límites de evaluación](docs/evaluation.md).
 

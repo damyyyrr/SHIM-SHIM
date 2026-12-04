@@ -1,5 +1,5 @@
 import { z } from "zod";
-import {equipmentLinkSchema}from'../domain/equipment-training';
+import { equipmentLinkSchema } from "../domain/equipment-training";
 import { AppState, Exercise, Routine, Session, id } from "../domain/types";
 import {
   completedSets,
@@ -14,6 +14,8 @@ import { AssistantAction, ClientEffect, EntityPatch } from "./types";
 import { readableProfile } from "./context";
 
 export type ToolContext = {
+  foodIntent?: import("../domain/food-estimate").FoodIntent;
+  wholeMealResize?: boolean;
   state: AppState;
   now: Date;
   today: string;
