@@ -26,9 +26,6 @@ import {
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
 import { FoodLibrary } from "./FoodLibrary";
-import { BarcodeFood } from "./BarcodeFood";
-import { LabelFood } from "./LabelFood";
-import { PlateFood } from "./PlateFood";
 
 export function MealsScreen({
   onTargets,
@@ -52,6 +49,9 @@ export function MealsScreen({
     (m) => m.profileId === profile.id && m.date === date,
   );
   const totals = nutritionTotals(entries);
+  const hasEstimates = entries.some(
+    (m) => m.food?.product.source.provider === "estimate",
+  );
   const target = profile.nutritionTargets;
   function changeDate(delta: number) {
     const day = new Date(`${date}T12:00:00`);
@@ -106,12 +106,16 @@ export function MealsScreen({
             Contame qué comiste.
           </T>
           <T muted>
-            Buscamos el producto y calculamos tu porción. Si falta un dato, lo
-            revisamos juntos.
+            Contalo con tus palabras. Mimo estima calorías y macros usando una
+            porción habitual y te cuenta qué asumió.
           </T>
           <Button icon="chatbubble-ellipses-outline" onPress={onAssistant}>
             Registrar con Mimo
           </Button>
+          <T muted style={{ fontSize: 13 }}>
+            “Comí…” lo registra. “¿Cuánto tendría…?” solo lo calcula. Siempre
+            podés corregir o deshacer.
+          </T>
         </Card>
       )}
       <View style={shared.between}>
@@ -128,8 +132,8 @@ export function MealsScreen({
             onPress={() => changeDate(1)}
           />
         </View>
-        <Button icon="add" onPress={startMeal}>
-          Registrar
+        <Button variant="ghost" icon="create-outline" onPress={startMeal}>
+          Agregar a mano
         </Button>
       </View>
       <Card>
@@ -139,6 +143,7 @@ export function MealsScreen({
               Energía registrada
             </T>
             <T style={s.calories}>
+              {hasEstimates ? "≈ " : ""}
               {numberLabel(totals.calories, 0)} <T muted>kcal</T>
             </T>
           </View>
@@ -203,9 +208,6 @@ export function MealsScreen({
           {target.calories ? "Editar mis objetivos" : "Definir mis objetivos"}
         </Button>
       </Card>
-      <BarcodeFood date={date} />
-      <LabelFood date={date} />
-      <PlateFood date={date} />
       <FoodLibrary date={date} />
       <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
       {!entries.length ? (
@@ -213,9 +215,11 @@ export function MealsScreen({
           <Empty
             icon="leaf-outline"
             title="¿Qué comiste hoy?"
-            detail="Agregá una comida habitual o cargá los valores de su etiqueta."
-            action="Registrar mi primera comida"
-            onAction={startMeal}
+            detail="Contáselo a Mimo para estimar calorías y macros con una porción habitual."
+            action={
+              onAssistant ? "Contarle a Mimo" : "Registrar mi primera comida"
+            }
+            onAction={onAssistant ?? startMeal}
           />
         </Card>
       ) : (
@@ -235,6 +239,9 @@ export function MealsScreen({
                         ? `${numberLabel(entry.food.quantity.amount)} ${{ g: "g", ml: "ml", serving: "porciones", package: "paquetes" }[entry.food.quantity.unit]}`
                         : `${numberLabel(entry.portions)} ${entry.portions === 1 ? "porción" : "porciones"}`}{" "}
                       ·{" "}
+                      {entry.food?.product.source.provider === "estimate"
+                        ? "≈ "
+                        : ""}
                       {numberLabel(
                         entry.nutrition.calories * entry.portions,
                         0,
@@ -258,8 +265,13 @@ export function MealsScreen({
                         }{" "}
                         ·{" "}
                         {entry.food.product.source.provider === "estimate"
-                          ? "Estimación aceptada"
+                          ? "Estimación de Mimo"
                           : entry.food.product.source.attribution}
+                      </T>
+                    )}
+                    {!!entry.food?.product.source.assumptions?.length && (
+                      <T muted style={{ fontSize: 13 }}>
+                        {entry.food.product.source.assumptions.join(" · ")}
                       </T>
                     )}
                     {entry.food?.product.source.uncertainty && (
@@ -296,8 +308,8 @@ export function MealsScreen({
           Tu plan puede cambiar con vos
         </T>
         <T style={{ fontSize: 12, color: "#88744F" }}>
-          Elegí tus referencias diarias en tu perfil. Este prototipo registra lo
-          que ingresás; no calcula ni prescribe una dieta.
+          Elegí tus referencias diarias en tu perfil. Las comidas de Mimo son
+          estimaciones que podés ajustar; no es una dieta prescrita.
         </T>
       </View>
       <Sheet

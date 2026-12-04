@@ -44,7 +44,7 @@ function FoodCards({
           <T style={{ fontFamily: f.rounded, fontSize: 22, color: c.green }}>
             {(calculation?.totals.calories ?? p.nutrients.calories) === null
               ? "Calorías sin informar"
-              : `${numberLabel(calculation ? calculation.totals.calories! : p.nutrients.calories!, 0)} kcal`}
+              : `${p.source.provider === "estimate" ? "≈ " : ""}${numberLabel(calculation ? calculation.totals.calories! : p.nutrients.calories!, 0)} kcal`}
           </T>
           {!calculation && (
             <T muted style={{ fontSize: 11 }}>
@@ -62,6 +62,21 @@ function FoodCards({
               ? "Estimación · porción asumida"
               : p.source.attribution}
           </T>
+          {calculation && (
+            <T muted style={{ fontSize: 13 }}>
+              {(["protein", "carbs", "fat"] as const)
+                .map(
+                  (key, i) =>
+                    `${["Proteína", "Carbohidratos", "Grasas"][i]}: ${calculation.totals[key] === null ? "sin dato" : numberLabel(calculation.totals[key]!) + " g"}`,
+                )
+                .join(" · ")}
+            </T>
+          )}
+          {p.source.assumptions?.map((assumption, i) => (
+            <T key={i} muted style={{ fontSize: 13 }}>
+              Supuesto: {assumption}
+            </T>
+          ))}
         </View>
       ))}
       {list.length > 3 && (
@@ -70,10 +85,7 @@ function FoodCards({
         </Button>
       )}
       {!list.length && (
-        <T muted>
-          No encontré una ficha. Podés contarme los valores de la etiqueta o
-          pedir una estimación.
-        </T>
+        <T muted>Contame qué comiste para estimar una porción habitual.</T>
       )}
     </View>
   );
@@ -161,7 +173,7 @@ function describeChange(change: ChangeSet) {
           );
     } else if (patch.collection === "meals") {
       lines.push(
-        `${after.slot} · ${after.name} · ${after.food ? `${after.food.quantity.amount} ${units[after.food.quantity.unit as keyof typeof units]}` : `${after.portions} porciones`} · ${Math.round(after.nutrition.calories * after.portions)} kcal`,
+        `${after.slot} · ${after.name} · ${after.food ? `${after.food.quantity.amount} ${units[after.food.quantity.unit as keyof typeof units]}` : `${after.portions} porciones`} · ${after.food?.product.source.provider === "estimate" ? "≈ " : ""}${Math.round(after.nutrition.calories * after.portions)} kcal`,
       );
       if (after.food)
         lines.push(
@@ -169,6 +181,12 @@ function describeChange(change: ChangeSet) {
             ? `Estimación · ${after.food.product.variant ?? "Porción asumida"}`
             : after.food.product.source.attribution,
         );
+      if (after.food?.product.source.provider === "estimate")
+        lines.push(
+          `Macros aproximados · proteína ${numberLabel(after.nutrition.protein)} g · carbohidratos ${numberLabel(after.nutrition.carbs)} g · grasas ${numberLabel(after.nutrition.fat)} g`,
+        );
+      for (const assumption of after.food?.product.source.assumptions ?? [])
+        lines.push(`Supuesto: ${assumption}`);
     }
   }
   return lines;

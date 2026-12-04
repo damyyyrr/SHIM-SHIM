@@ -48,16 +48,16 @@ const prompts = [
 ];
 const foodPrompts = [
   {
-    icon: "search-outline" as const,
-    title: "Busquemos un producto",
-    detail: "Marca, presentación y valores",
-    text: "Quiero buscar un alimento para registrar. Preguntame cuál es.",
+    icon: "restaurant-outline" as const,
+    title: "Un plato de arroz con pollo",
+    detail: "Probá una estimación, sin registrar",
+    text: "¿Cuántas calorías y macros tendría un plato mediano de arroz con pollo? Estimá una porción habitual sin registrarlo.",
   },
   {
     icon: "calculator-outline" as const,
-    title: "¿Cuánto fue mi porción?",
-    detail: "Paquete, gramos o porciones",
-    text: "Quiero calcular las calorías de lo que comí. Preguntame el alimento y la cantidad que falta.",
+    title: "Dos tostadas con queso",
+    detail: "Sin pesar cada ingrediente",
+    text: "¿Cuántas calorías y macros tendrían dos tostadas con queso y un café? Usá porciones habituales y no lo registres.",
   },
   {
     icon: "restaurant-outline" as const,
@@ -275,7 +275,7 @@ export function CompanionScreen({
               </View>
               <T style={s.introCopy}>
                 {mode === "food"
-                  ? "Decime el alimento y cuánto comiste. Buscamos sus valores y te muestro de dónde sale el cálculo."
+                  ? "Contame qué comiste, como te salga. Si no sabés los gramos, usamos una porción habitual y te cuento qué asumí. Podés corregirlo después."
                   : "Revisemos tu progreso, adaptemos una sesión o preparemos cambios para tu plan. Vos elegís qué aplicar."}
               </T>
               <View
@@ -286,7 +286,7 @@ export function CompanionScreen({
                 </Badge>
                 <T muted style={{ fontSize: 11 }}>
                   {mode === "food" ? (
-                    "Producto, cantidad y fuente"
+                    "Porciones habituales · estimaciones claras"
                   ) : (
                     <>
                       {
@@ -433,7 +433,7 @@ export function CompanionScreen({
                 messages.length
                   ? "Seguimos por acá…"
                   : mode === "food"
-                    ? "Comí medio paquete de…"
+                    ? "Comí dos tostadas con queso y un café…"
                     : "Mimo, quiero cambiar mi rutina…"
               }
               placeholderTextColor={c.muted}

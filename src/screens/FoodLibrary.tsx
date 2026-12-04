@@ -99,7 +99,7 @@ export function FoodLibrary({ date }: { date: string }) {
       </View>
       {!library.length && (
         <T muted>
-          Guardá un producto con su porción o armá una receta con ingredientes
+          Guardá una comida con su porción o armá una receta con ingredientes
           que ya registraste.
         </T>
       )}

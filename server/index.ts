@@ -121,7 +121,6 @@ const server = createServer(async (req, res) => {
           raw,
           {
             GROQ_API_KEY: process.env.GROQ_API_KEY,
-            GROQ_VISION_MODEL: process.env.GROQ_VISION_MODEL,
             GROQ_TRANSCRIPTION_MODEL: process.env.GROQ_TRANSCRIPTION_MODEL,
           },
           "local",
