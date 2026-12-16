@@ -1,0 +1,30 @@
+export const colors = {
+  background: '#F9F6EE',
+  paper: '#FFFEFA',
+  ink: '#353127',
+  muted: '#6C6558',
+  green: '#475F36',
+  greenDark: '#304527',
+  greenSoft: '#E3EACF',
+  greenPale: '#F1F3E6',
+  sage: '#AAB98B',
+  cream: '#FFF4DF',
+  pink: '#EBA5A5',
+  roseSoft: '#FBE7E3',
+  roseInk: '#904854',
+  yellow: '#F3D48C',
+  yellowSoft: '#FBF0D6',
+  ochre: '#805D25',
+  border: '#E7E0D2',
+  shadow: '#513A20',
+  danger: '#A33633',
+  dangerSoft: '#FFE7E1',
+};
+export const fonts = {
+  body: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  bold: 'DMSans_700Bold',
+  display: 'Nunito_900Black',
+  rounded: 'Nunito_800ExtraBold',
+};
+export const radius = { small: 12, medium: 20, large: 28, pill: 100 };
