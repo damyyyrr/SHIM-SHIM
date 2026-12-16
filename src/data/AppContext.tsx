@@ -16,7 +16,7 @@ import {
   WorkoutSet,
   id,
 } from "../domain/types";
-import { createInitialState } from "../domain/seed";
+import { addPlan, migrateTrainingPlan, newTrainingState } from "../domain/four-day-plan";
 import { completedSets, startSession } from "../domain/training";
 import { parseState } from "./schema";
 import { readState, writeState } from "./storage";
@@ -39,6 +39,7 @@ type Store = {
   switchProfile: (id: string) => void;
   saveProfile: (profile: Profile) => void;
   saveRoutine: (routine: Routine) => void;
+  addFourDayPlan: () => void;
   deleteRoutine: (id: string) => void;
   begin: (routine: Routine) => void;
   updateSet: (
@@ -65,7 +66,7 @@ type Store = {
 };
 const Context = createContext<Store | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setReactState] = useState<AppState>(() => createInitialState());
+  const [state, setReactState] = useState<AppState>(newTrainingState);
   const stateRef = useRef(state);
   const setState: React.Dispatch<React.SetStateAction<AppState>> = (update) => {
     const next =
@@ -85,7 +86,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLoadError(null);
     try {
       const raw = await readState();
-      setState(raw ? parseState(raw) : createInitialState());
+      setState(raw ? migrateTrainingPlan(parseState(raw)) : newTrainingState());
       setReady(true);
     } catch {
       setLoadError(
@@ -152,7 +153,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const current = stateRef.current;
       if (current.activeProfileId !== profileId)
         throw new Error(
-          "Cambiaste de perfil mientras Mimo respondía. No apliqué cambios.",
+          "Cambiaste de perfil mientras Copito respondía. No apliqué cambios.",
         );
       if (current.messages.some((m) => m.id === response.requestId)) return;
       const changes = response.actions
@@ -251,6 +252,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           : [...current.profiles, updated],
         activeProfileId: updated.id,
       })),
+    addFourDayPlan: () => setState(addPlan),
     saveRoutine: (routine) =>
       setState((current) => ({
         ...current,
@@ -337,7 +339,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         messages: [...current.messages, ...messages].slice(-200),
       })),
     importState: (raw) => {
-      const parsed = parseState(raw);
+      const parsed = migrateTrainingPlan(parseState(raw));
       setState(parsed);
       setLoadError(null);
       setReady(true);

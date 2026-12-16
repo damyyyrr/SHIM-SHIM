@@ -27,10 +27,10 @@ export async function connectionStatus(
   } catch {
     return {
       connected: false,
-      model: "Mimo",
+      model: "Copito",
       models: [],
       message:
-        "No pude conectar con el servidor de Mimo. Revisá tu conexión a internet e intentá de nuevo.",
+        "No pude conectar con el servidor de Copito. Revisá tu conexión a internet e intentá de nuevo.",
     };
   }
 }
@@ -88,7 +88,7 @@ export async function askAssistant(
   } catch (error) {
     if (signal.aborted) throw error;
     throw new Error(
-      "No pude terminar la consulta con Mimo. Revisá la conexión e intentá de nuevo. No apliqué cambios.",
+      "No pude terminar la consulta con Copito. Revisá la conexión e intentá de nuevo. No apliqué cambios.",
     );
   }
   const data = await response

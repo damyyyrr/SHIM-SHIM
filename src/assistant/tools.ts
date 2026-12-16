@@ -168,7 +168,7 @@ const effectResult = (
 export const TOOLS: ToolDefinition[] = [
   define(
     "undo_last_change",
-    "Deshace el último cambio aplicado por Mimo. Usar como última acción del turno. No deshace cambios manuales ni de otro perfil.",
+    "Deshace el último cambio aplicado por Copito. Usar como última acción del turno. No deshace cambios manuales ni de otro perfil.",
     z.object({ action_id: optionalId }).strict(),
     (args, ctx) => {
       const recent = args.action_id
@@ -176,7 +176,7 @@ export const TOOLS: ToolDefinition[] = [
         : ctx.recentActions?.at(-1);
       if (!recent)
         throw new Error(
-          "No hay un cambio reciente de Mimo disponible para deshacer.",
+          "No hay un cambio reciente de Copito disponible para deshacer.",
         );
       return effectResult(
         ctx,

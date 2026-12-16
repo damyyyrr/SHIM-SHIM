@@ -56,15 +56,15 @@ export function ConnectionSheet({
     setChecking(false);
   }
   return (
-    <Sheet visible={open} title="La conexión de Mimo" onClose={onClose}>
-      <Badge icon="cloud-outline">Mimo · IA online</Badge>
+    <Sheet visible={open} title="La conexión de Copito" onClose={onClose}>
+      <Badge icon="cloud-outline">Copito · IA online</Badge>
       <T>
         El servidor conecta tu conversación con Groq. Para responder, el
         proveedor recibe tus mensajes y el contexto necesario del perfil actual.
         La clave queda guardada en el servidor.
       </T>
       <Field
-        label="Servidor de Mimo"
+        label="Servidor de Copito"
         value={url}
         onChangeText={setUrl}
         placeholder={
@@ -94,7 +94,7 @@ export function ConnectionSheet({
         <View style={{ gap: 6 }}>
           <T style={{ fontWeight: "600" }}>
             {status.connected
-              ? "Mimo está listo para conversar."
+              ? "Copito está listo para conversar."
               : "La conexión necesita atención."}
           </T>
           <T muted>{status.message}</T>
@@ -110,7 +110,7 @@ export function ConnectionSheet({
         </T>
       )}
       <T style={shared.helper}>
-        La API tiene una cuota gratuita. Si llegamos al límite, Mimo te avisa;
+        La API tiene una cuota gratuita. Si llegamos al límite, Copito te avisa;
         no cambiamos automáticamente a un plan pago.
       </T>
     </Sheet>

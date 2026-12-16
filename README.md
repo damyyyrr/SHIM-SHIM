@@ -1,6 +1,6 @@
 # SHIM-SHIM
 
-App de gimnasio en React Native, Expo y TypeScript para Android, iOS y web. La navegación reúne Hoy, Comidas, Entrenar e Historial. Mimo ayuda a registrar alimentos y actúa como coach del perfil activo. La dirección visual Compañero usa verdes suaves, tipografía redondeada y una mascota animada.
+App de gimnasio en React Native, Expo y TypeScript para Android, iOS y web. La navegación reúne Hoy, Comidas, Entrenar e Historial. Copito ayuda a registrar alimentos y actúa como coach del perfil activo. La dirección visual Compañero usa verdes suaves, tipografía redondeada y una mascota animada.
 
 ## Probar online
 
@@ -10,12 +10,12 @@ Los perfiles y registros se guardan en este dispositivo: `localStorage` en web y
 
 En **Perfil → Tu gimnasio** se puede preparar el catálogo de Smart Fit Ciudad de la Costa, con fichas confirmadas o pendientes y cargas opcionales. El inventario inicial está vacío hasta relevar los equipos reales. Ver [catálogo y relevamiento](docs/gym-catalog.md).
 
-## Conversar con Mimo
+## Conversar con Copito
 
-En **Comidas → Registrar con Mimo** contás qué comiste en lenguaje natural. Mimo estima calorías y macros con porciones habituales y supuestos visibles, sin exigir gramos ni identificar un producto exacto. «Comí dos tostadas con queso» registra una estimación reversible; «¿cuánto tendría arroz con pollo?» solo la calcula. Se pueden corregir cantidades o ingredientes sin duplicar comidas. Favoritos, recetas y dictado siguen disponibles. Se retiraron códigos de barras, fotos de etiquetas y fotos de platos.
+En **Comidas → Registrar con Copito** contás qué comiste en lenguaje natural. Copito estima calorías y macros con porciones habituales y supuestos visibles, sin exigir gramos ni identificar un producto exacto. «Comí dos tostadas con queso» registra una estimación reversible; «¿cuánto tendría arroz con pollo?» solo la calcula. Se pueden corregir cantidades o ingredientes sin duplicar comidas. Favoritos, recetas y dictado siguen disponibles. Se retiraron códigos de barras, fotos de etiquetas y fotos de platos.
 
 
-En **Entrenar → Consultar a mi coach** revisa progresiones, historial real y evidencia. Puede preparar una sesión más corta, proponer cambios de rutina, reemplazar equipos confirmados o revisar la semana. Todas las modificaciones del coach requieren aplicar la tarjeta y se pueden deshacer mientras no haya conflictos. El entrenamiento y las series se registran desde sus pantallas.
+En **Hoy → Consultar a mi coach** revisa progresiones, historial real y evidencia. Puede preparar una sesión más corta, proponer cambios de rutina, reemplazar equipos confirmados o revisar la semana. Todas las modificaciones del coach requieren aplicar la tarjeta y se pueden deshacer mientras no haya conflictos. El entrenamiento y las series se registran desde sus pantallas.
 
 El perfil del coach incluye experiencia, días, tiempo, preferencias y tono. Para modificar su estilo se edita `server/coach-personality.ts`; para las reglas y fuentes, `server/coach-tools.ts` y `src/domain/coach-evidence.ts`. La personalización usa contexto y herramientas, no fine tuning.
 
@@ -53,7 +53,7 @@ La progresión doble exige todas las series al máximo del rango, técnica cómo
 
 Las proyecciones usan historial real cuando existe. Sin suficientes observaciones, muestran un escenario condicional de una repetición total adicional por sesión; los datos de ejemplo se identifican y no justifican fechas personales. Si faltan dos repeticiones totales, el escenario contempla dos sesiones para completarlas y evaluar la carga en la tercera.
 
-Los objetivos nutricionales empiezan sin definir. El catálogo tiene valores ilustrativos por porción; registrar una comida o editar objetivos funciona, pero no existe una prescripción dietaria automática basada solo en la meta. Mimo pide datos faltantes y debe presentar las estimaciones como propuestas.
+Los objetivos nutricionales empiezan sin definir. El catálogo tiene valores ilustrativos por porción; registrar una comida o editar objetivos funciona, pero no existe una prescripción dietaria automática basada solo en la meta. Copito pide datos faltantes y debe presentar las estimaciones como propuestas.
 
 ## Validación y alojamiento
 

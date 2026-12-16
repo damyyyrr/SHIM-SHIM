@@ -22,6 +22,7 @@ import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
 import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import { AppProvider, useApp } from "./src/data/AppContext";
 import { Button, Field, Icon, IconName, shared, T } from "./src/ui/components";
+import { Daisy } from "./src/ui/Daisy";
 import { colors as c, fonts as f } from "./src/ui/theme";
 import { Pet } from "./src/ui/Pet";
 import { Destination, HomeScreen } from "./src/screens/HomeScreen";
@@ -115,9 +116,12 @@ function Shell() {
   const { width } = useWindowDimensions();
   const desktop = width >= 980;
   const inset = useSafeAreaInsets();
+  function scrollToTop() {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
   function navigate(destination: Destination) {
     setPage(destination);
-    scroll.current?.scrollTo({ y: 0, animated: false });
+    scrollToTop();
   }
   function start(routine?: Routine) {
     if (routine && !activeSession) begin(routine);
@@ -237,15 +241,11 @@ function Shell() {
   const currentPage = assistantPage
     ? page === "food-chat"
       ? "meals"
-      : "routines"
+      : "home"
     : page === "workout"
       ? "routines"
       : page;
-  const saveLabel = saveError
-    ? "No pudimos guardar"
-    : saving
-      ? "Guardando…"
-      : "Guardado en este dispositivo";
+  const saveLabel = saveError ? "No pudimos guardar" : "Guardando…";
   const date = new Date().toLocaleDateString("es-UY", {
     weekday: "long",
     day: "numeric",
@@ -258,14 +258,13 @@ function Shell() {
         <View style={s.sidebar}>
           <View style={s.brand}>
             <View style={s.logo}>
-              <Icon name="leaf" color={c.paper} size={21} />
+              <Daisy size={27} />
             </View>
             <T style={s.wordmark}>
               shim<T style={[s.wordmark, { color: c.green }]}>shim.</T>
             </T>
           </View>
-          <T style={s.sidebarLabel}>TU PEQUEÑO GRAN CAMBIO</T>
-          <View style={{ gap: 8, marginTop: 36 }}>
+          <View style={{ gap: 8, marginTop: 24 }}>
             {pages.map((item) => (
               <Pressable
                 key={item.id}
@@ -293,7 +292,6 @@ function Shell() {
                 >
                   {item.label}
                 </T>
-                {item.id === "mimo" && <View style={s.onlineDot} />}
               </Pressable>
             ))}
           </View>
@@ -301,10 +299,7 @@ function Shell() {
           <View style={s.sidebarPet}>
             <Pet size={92} onPress={() => navigate("mimo")} />
             <T style={{ fontFamily: f.rounded, fontSize: 14 }}>
-              Un poquito, cada día.
-            </T>
-            <T muted style={{ fontSize: 11, textAlign: "center" }}>
-              Tu compañero está por acá.
+              Copito
             </T>
           </View>
           <Pressable
@@ -335,22 +330,22 @@ function Shell() {
             s.topbar,
             desktop
               ? { paddingHorizontal: 38, height: 83 }
-              : { paddingHorizontal: 20, height: 73 },
+              : { paddingHorizontal: 20, height: 65 },
           ]}
         >
           {desktop ? (
             <View style={shared.row}>
               <View style={s.onlineDot} />
               <T muted style={{ fontSize: 12 }}>
-                Tu espacio para crecer
+                Copito
               </T>
             </View>
           ) : (
             <View style={[s.brand, { gap: 8 }]}>
               <View
-                style={[s.logo, { width: 28, height: 31, borderRadius: 10 }]}
+                style={[s.logo, { width: 33, height: 33, borderRadius: 14 }]}
               >
-                <Icon name="leaf" size={16} color={c.paper} />
+                <Daisy size={23} />
               </View>
               <T style={[s.wordmark, { fontSize: 23 }]}>
                 shim
@@ -377,9 +372,9 @@ function Shell() {
               accessibilityRole="button"
               accessibilityLabel="Abrir perfil y objetivos"
               onPress={() => setProfileOpen(true)}
-              style={[s.avatar, { width: 38, height: 38, borderRadius: 14 }]}
+              style={[s.avatar, { width: 40, height: 40, borderRadius: 24 }]}
             >
-              <T style={{ color: c.green, fontFamily: f.bold }}>
+              <T style={{ color: c.roseInk, fontFamily: f.rounded }}>
                 {profile.name.slice(0, 1).toLocaleUpperCase()}
               </T>
             </Pressable>
@@ -396,20 +391,20 @@ function Shell() {
             </Button>
           </View>
         )}
-        {activeSession && page !== "workout" && (
+        {activeSession && page !== "workout" && page !== "home" && (
           <Pressable
             accessibilityRole="button"
             onPress={() => navigate("workout")}
             style={s.activeBanner}
           >
-            <View style={shared.row}>
+            <View style={[shared.row, { flex: 1 }]}>
               <Icon name="pause-circle" size={16} color={c.green} />
-              <T style={{ color: c.green, fontFamily: f.bold, fontSize: 12 }}>
+              <T numberOfLines={2} style={{ flex: 1, color: c.green, fontFamily: f.bold, fontSize: 12 }}>
                 {activeSession.routineName} en curso
               </T>
             </View>
             <T style={{ color: c.green, fontFamily: f.bold, fontSize: 12 }}>
-              Continuar →
+              Continuar
             </T>
           </Pressable>
         )}
@@ -437,8 +432,8 @@ function Shell() {
             contentContainerStyle={[
               s.scroll,
               {
-                paddingHorizontal: desktop ? 38 : width < 360 ? 16 : 22,
-                paddingTop: desktop ? 31 : 24,
+                paddingHorizontal: desktop ? 38 : width < 360 ? 12 : 16,
+                paddingTop: desktop ? 28 : 16,
                 paddingBottom: 20,
               },
             ]}
@@ -453,20 +448,10 @@ function Shell() {
                   onProfile={() => setProfileOpen(true)}
                 />
               )}
-              {page === "routines" && (
-                <>
-                  <Button
-                    variant="secondary"
-                    icon="sparkles-outline"
-                    onPress={() => navigate("mimo")}
-                  >
-                    Consultar a mi coach
-                  </Button>
-                  <RoutinesScreen onStart={start} />
-                </>
-              )}
+              {page === "routines" && <RoutinesScreen onStart={start} />}
               {page === "workout" && (
                 <WorkoutScreen
+                  scrollToTop={scrollToTop}
                   onBack={() => navigate("home")}
                   onProgress={() => navigate("progress")}
                 />
@@ -478,7 +463,7 @@ function Shell() {
                 />
               )}
               {page === "progress" && <ProgressScreen />}
-              <View style={s.footer}>
+              {(saving || saveError) && <View style={s.footer}>
                 <Icon
                   name={
                     saveError
@@ -493,13 +478,7 @@ function Shell() {
                 <T muted style={{ fontSize: 10 }}>
                   {saveLabel}
                 </T>
-                <T muted style={{ fontSize: 10 }}>
-                  ·
-                </T>
-                <T muted style={{ fontSize: 10 }}>
-                  Hecho a tu ritmo
-                </T>
-              </View>
+              </View>}
             </View>
           </ScrollView>
         )}
@@ -531,7 +510,7 @@ function Shell() {
                 </View>
                 <T
                   style={{
-                    fontSize: 10,
+                    fontSize: 12,
                     fontFamily: item.id === currentPage ? f.bold : f.medium,
                     color: item.id === currentPage ? c.green : c.muted,
                   }}
@@ -563,7 +542,7 @@ const s = StyleSheet.create({
   },
   sidebar: {
     width: 222,
-    backgroundColor: "#FBFCF8",
+    backgroundColor: c.paper,
     borderRightWidth: 1,
     borderColor: c.border,
     paddingHorizontal: 18,
@@ -572,9 +551,9 @@ const s = StyleSheet.create({
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
   logo: {
-    width: 35,
-    height: 39,
-    borderRadius: 13,
+    width: 40,
+    height: 40,
+    borderRadius: 16,
     backgroundColor: c.green,
     justifyContent: "center",
     alignItems: "center",
@@ -586,20 +565,12 @@ const s = StyleSheet.create({
     lineHeight: 35,
     letterSpacing: -1.3,
   },
-  sidebarLabel: {
-    fontFamily: f.bold,
-    fontSize: 8,
-    letterSpacing: 1.6,
-    color: c.muted,
-    marginTop: 16,
-    marginLeft: 4,
-  },
   sidebarItem: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 15,
     minHeight: 49,
-    borderRadius: 13,
+    borderRadius: 24,
     gap: 12,
   },
   sidebarSelected: { backgroundColor: c.greenSoft },
@@ -607,7 +578,7 @@ const s = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 10,
-    backgroundColor: "#7D9B73",
+    backgroundColor: c.sage,
   },
   sidebarPet: { alignItems: "center", gap: 6, paddingBottom: 24 },
   sidebarProfile: {
@@ -622,7 +593,7 @@ const s = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 12,
-    backgroundColor: "#E6EBD8",
+    backgroundColor: c.roseSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -652,9 +623,9 @@ const s = StyleSheet.create({
   },
   bottomItem: { flex: 1, alignItems: "center", gap: 3, minHeight: 51 },
   bottomIcon: {
-    borderRadius: 12,
-    width: 46,
-    height: 29,
+    borderRadius: 20,
+    width: 54,
+    height: 31,
     alignItems: "center",
     justifyContent: "center",
   },

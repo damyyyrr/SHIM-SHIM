@@ -1,3 +1,4 @@
+import { Pet } from "../ui/Pet";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useApp } from "../data/AppContext";
@@ -13,9 +14,9 @@ import {
   Badge,
   Button,
   Card,
-  Empty,
   Field,
   Heading,
+  Icon,
   IconButton,
   Meter,
   NumberField,
@@ -94,31 +95,22 @@ export function MealsScreen({
         });
   return (
     <View style={shared.page}>
-      <Heading
-        eyebrow="Un espacio para nutrirte"
-        subtitle="Tus comidas, sin complicarte el día."
-      >
-        Comer también{"\n"}es cuidarte.
+      <Heading right={<IconButton icon="options-outline" label="Objetivos de nutrición" onPress={onTargets} />}>
+        Comidas
       </Heading>
       {onAssistant && (
-        <Card style={{ backgroundColor: c.greenPale }}>
-          <T style={{ fontFamily: f.rounded, fontSize: 21 }}>
-            Contame qué comiste.
-          </T>
-          <T muted>
-            Contalo con tus palabras. Mimo estima calorías y macros usando una
-            porción habitual y te cuenta qué asumió.
-          </T>
-          <Button icon="chatbubble-ellipses-outline" onPress={onAssistant}>
-            Registrar con Mimo
-          </Button>
-          <T muted style={{ fontSize: 13 }}>
-            “Comí…” lo registra. “¿Cuánto tendría…?” solo lo calcula. Siempre
-            podés corregir o deshacer.
-          </T>
-        </Card>
+        <Pressable accessibilityRole="button" accessibilityLabel="Registrar con Copito" onPress={onAssistant}>
+          <Card style={{ backgroundColor: c.greenPale, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Pet size={74} mood="food" />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: f.rounded, fontSize: 17 }}>Registrar con Copito</T>
+              <T muted style={{ fontSize: 13 }}>Estimá calorías y macros</T>
+            </View>
+            <Icon name="chevron-forward" size={18} color={c.green} />
+          </Card>
+        </Pressable>
       )}
-      <View style={shared.between}>
+      <View style={[shared.between, { flexWrap: "wrap" }]}>
         <View style={shared.row}>
           <IconButton
             icon="chevron-back"
@@ -132,15 +124,15 @@ export function MealsScreen({
             onPress={() => changeDate(1)}
           />
         </View>
-        <Button variant="ghost" icon="create-outline" onPress={startMeal}>
-          Agregar a mano
+        <Button variant="primary" icon="add" onPress={startMeal}>
+          Agregar
         </Button>
       </View>
       <Card>
         <View style={shared.between}>
           <View>
             <T muted style={{ fontSize: 12 }}>
-              Energía registrada
+              Energía
             </T>
             <T style={s.calories}>
               {hasEstimates ? "≈ " : ""}
@@ -162,21 +154,19 @@ export function MealsScreen({
               Tu referencia: {numberLabel(target.calories, 0)} kcal por día.
             </T>
           </>
-        ) : (
-          <T muted style={{ fontSize: 12 }}>
-            Podés registrar comidas sin contar con un objetivo diario.
-          </T>
-        )}
+        ) : null}
         <View style={s.macros}>
           {(
             [
               { key: "protein", label: "Proteína", color: c.green },
-              { key: "carbs", label: "Carbohidratos", color: c.lilacInk },
-              { key: "fat", label: "Grasas", color: "#A17D38" },
+              { key: "carbs", label: "Carbohidratos", color: c.roseInk },
+              { key: "fat", label: "Grasas", color: c.ochre },
             ] as const
           ).map((macro) => (
             <View key={macro.key} style={{ flex: 1, minWidth: 72, gap: 5 }}>
-              <T style={{ fontSize: 11, color: c.muted }}>{macro.label}</T>
+              <T accessibilityLabel={macro.label} style={{ fontSize: 12, color: c.muted }}>
+                {macro.key === "carbs" ? "Carbos" : macro.label}
+              </T>
               <T style={{ fontFamily: f.bold, fontSize: 17 }}>
                 {numberLabel(totals[macro.key], 0)}{" "}
                 <T muted style={{ fontSize: 10 }}>
@@ -199,30 +189,9 @@ export function MealsScreen({
             </View>
           ))}
         </View>
-        <Button
-          variant="ghost"
-          icon="options-outline"
-          onPress={onTargets}
-          style={{ alignSelf: "flex-start", paddingHorizontal: 0 }}
-        >
-          {target.calories ? "Editar mis objetivos" : "Definir mis objetivos"}
-        </Button>
       </Card>
-      <FoodLibrary date={date} />
-      <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
-      {!entries.length ? (
-        <Card>
-          <Empty
-            icon="leaf-outline"
-            title="¿Qué comiste hoy?"
-            detail="Contáselo a Mimo para estimar calorías y macros con una porción habitual."
-            action={
-              onAssistant ? "Contarle a Mimo" : "Registrar mi primera comida"
-            }
-            onAction={onAssistant ?? startMeal}
-          />
-        </Card>
-      ) : (
+      {!!entries.length && <SectionTitle>Registro</SectionTitle>}
+      {!!entries.length && (
         MEAL_SLOTS.filter((group) =>
           entries.some((entry) => entry.slot === group),
         ).map((group) => (
@@ -265,7 +234,7 @@ export function MealsScreen({
                         }{" "}
                         ·{" "}
                         {entry.food.product.source.provider === "estimate"
-                          ? "Estimación de Mimo"
+                          ? "Estimación de Copito"
                           : entry.food.product.source.attribution}
                       </T>
                     )}
@@ -296,22 +265,8 @@ export function MealsScreen({
           </Card>
         ))
       )}
-      <View
-        style={{
-          backgroundColor: c.yellowSoft,
-          padding: 18,
-          borderRadius: 18,
-          gap: 5,
-        }}
-      >
-        <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-          Tu plan puede cambiar con vos
-        </T>
-        <T style={{ fontSize: 12, color: "#88744F" }}>
-          Elegí tus referencias diarias en tu perfil. Las comidas de Mimo son
-          estimaciones que podés ajustar; no es una dieta prescrita.
-        </T>
-      </View>
+      <FoodLibrary date={date} />
+      {hasEstimates && <T muted style={{ fontSize: 12 }}>Las cantidades de Copito son estimadas. Podés editarlas.</T>}
       <Sheet
         visible={open}
         title="Registrar una comida"
@@ -319,7 +274,7 @@ export function MealsScreen({
         footer={
           selected || custom ? (
             <Button icon="checkmark" onPress={save}>
-              Agregar a mi registro
+              Guardar
             </Button>
           ) : undefined
         }

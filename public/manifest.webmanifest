@@ -1,0 +1,14 @@
+{
+  "name": "SHIM-SHIM",
+  "short_name": "SHIM-SHIM",
+  "lang": "es-UY",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F9F6EE",
+  "theme_color": "#475F36",
+  "icons": [
+    { "src": "/shim-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/shim-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

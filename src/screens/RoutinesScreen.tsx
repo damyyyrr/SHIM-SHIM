@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Pet } from "../ui/Pet";
 import { useApp } from "../data/AppContext";
+import { hasPlan } from "../domain/four-day-plan";
 import { Exercise, Routine, id, numberLabel } from "../domain/types";
 import {
   lastPerformance,
@@ -8,11 +10,9 @@ import {
   validateExercise,
 } from "../domain/training";
 import {
-  Badge,
   Button,
   Card,
   Confirm,
-  Empty,
   Field,
   Heading,
   Icon,
@@ -32,9 +32,10 @@ export function RoutinesScreen({
 }: {
   onStart: (routine?: Routine) => void;
 }) {
-  const { state, profile, activeSession, saveRoutine, deleteRoutine } =
+  const { state, profile, activeSession, saveRoutine, deleteRoutine, addFourDayPlan } =
     useApp();
   const routines = state.routines.filter((r) => r.profileId === profile.id);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [editing, setEditing] = useState<Routine | null>(null);
   const [deleting, setDeleting] = useState<Routine | null>(null);
   const [error, setError] = useState("");
@@ -112,132 +113,106 @@ export function RoutinesScreen({
   }
   return (
     <View style={shared.page}>
-      <Heading
-        eyebrow="Un plan que va con vos"
-        subtitle="Tus ejercicios, tu ritmo y un próximo paso claro."
-      >
+      <Heading right={<IconButton icon="add-circle-outline" label="Crear rutina" onPress={() => edit()} />}>
         Mis rutinas
       </Heading>
-      <Button
-        icon="add"
-        onPress={() => edit()}
-        style={{ alignSelf: "flex-start" }}
-      >
-        Crear rutina
-      </Button>
-      {activeSession && (
-        <Card
-          style={{ backgroundColor: c.lilacSoft, borderColor: "transparent" }}
-        >
-          <T style={{ fontFamily: f.bold }}>
-            Tenés una sesión en curso: {activeSession.routineName}
-          </T>
-          <Button
-            variant="secondary"
-            icon="play"
-            onPress={() =>
-              onStart(
-                routines.find((r) => r.id === activeSession.routineId) ??
-                  routines[0],
-              )
-            }
-          >
-            Continuar sesión
-          </Button>
+      {!hasPlan(state) && (
+        <Card>
+          <T style={shared.title}>Plan A/B · 4 días</T>
+          <T muted>Agrega los días que falten y fija una meta de 4 sesiones semanales.</T>
+          <Button variant="secondary" onPress={addFourDayPlan}>Agregar plan A/B</Button>
         </Card>
       )}
-      {!routines.length && (
-        <Empty
-          icon="barbell-outline"
-          title="Hagamos lugar a tu rutina"
-          detail="Creá una rutina con los ejercicios que ya hacés. Después podés ajustar cada detalle."
-        />
-      )}
       {routines.map((routine, ri) => (
-        <Card key={routine.id}>
+        <Card key={routine.id} style={{ gap: 10 }}>
           <View style={shared.between}>
-            <Badge icon="barbell-outline">
-              {routine.exercises.length} ejercicios
-            </Badge>
-            <IconButton
-              icon="ellipsis-horizontal"
-              label={`Editar ${routine.name}`}
-              onPress={() => edit(routine)}
-            />
-          </View>
-          <View>
-            <T style={s.routineTitle}>{routine.name}</T>
-            <T muted style={{ fontSize: 12 }}>
-              {routine.focus || "Tu entrenamiento personalizado"}
-            </T>
-          </View>
-          <View>
-            {routine.exercises.map((exercise, i) => {
-              const suggestion = suggestProgression(
-                exercise,
-                lastPerformance(state.sessions, profile.id, exercise),
-              );
-              return (
-                <View
-                  key={exercise.id}
-                  style={[
-                    s.exerciseRow,
-                    i < routine.exercises.length - 1 && {
-                      borderBottomWidth: 1,
-                      borderColor: c.border,
-                    },
-                  ]}
-                >
-                  <View style={s.exerciseIndex}>
-                    <T
-                      style={{
-                        fontFamily: f.bold,
-                        fontSize: 11,
-                        color: c.muted,
-                      }}
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </T>
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <T style={{ fontFamily: f.medium }}>{exercise.name}</T>
-                    <T muted style={{ fontSize: 11 }}>
-                      {exercise.sets} × {exercise.minReps}–{exercise.maxReps}{" "}
-                      reps · {exercise.restSeconds} s de descanso
-                    </T>
-                  </View>
-                  <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-                    {numberLabel(suggestion.weight)}{" "}
-                    <T muted style={{ fontSize: 10 }}>
-                      {loadLabel(exercise)}
-                    </T>
-                  </T>
-                </View>
-              );
-            })}
-          </View>
-          <View style={{ flexDirection: "row", gap: 8 }}>
-            <Button
-              icon="play"
-              onPress={() => onStart(routine)}
-              style={{ flex: 1 }}
+            <Pressable
+              style={{ flex: 1, gap: 4 }}
+              accessibilityRole="button"
+              accessibilityLabel={routine.name}
+              accessibilityState={{ expanded: expanded === routine.id }}
+              onPress={() => setExpanded(expanded === routine.id ? null : routine.id)}
             >
-              Empezar
-            </Button>
-            <Button
-              variant="secondary"
-              icon="create-outline"
-              onPress={() => edit(routine)}
-            >
-              Editar
-            </Button>
-            <IconButton
-              icon="trash-outline"
-              label={`Eliminar ${routine.name}`}
-              danger
-              onPress={() => setDeleting(routine)}
-            />
+              <T style={s.routineTitle}>{routine.name}</T>
+              <T muted style={{ fontSize: 14 }}>
+                {routine.exercises.length} ejercicios · {routine.exercises.reduce((n, e) => n + e.sets, 0)} series
+              </T>
+            </Pressable>
+            <Pet size={76} mood={ri % 2 ? "drink" : "train"} />
           </View>
+          <View style={shared.row}>
+            {!activeSession && (
+              <Button icon="play" onPress={() => onStart(routine)}
+                accessibilityLabel={"Empezar " + routine.name} style={{ flex: 1 }}>
+                Empezar
+              </Button>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={"Ejercicios de " + routine.name}
+              accessibilityState={{ expanded: expanded === routine.id }}
+              onPress={() => setExpanded(expanded === routine.id ? null : routine.id)}
+              style={[s.detailsButton, ri % 2 === 1 && { backgroundColor: c.roseSoft }]}
+            >
+              <T style={{ fontSize: 14, fontFamily: f.rounded, color: ri % 2 ? c.roseInk : c.green }}>
+                {expanded === routine.id ? "Ocultar" : "Ejercicios"}
+              </T>
+              <Icon name={expanded === routine.id ? "chevron-up" : "chevron-down"} size={16} color={ri % 2 ? c.roseInk : c.green} />
+            </Pressable>
+          </View>
+          {expanded === routine.id && (
+            <View>
+              <View style={[shared.between, { paddingTop: 6 }]}>
+                <T muted style={{ flex: 1, fontSize: 13 }}>{routine.focus || routine.name}</T>
+                <IconButton icon="create-outline" label={"Editar " + routine.name} onPress={() => edit(routine)} />
+                <IconButton icon="trash-outline" label={"Eliminar " + routine.name} danger onPress={() => setDeleting(routine)} />
+              </View>
+              {routine.exercises.map((exercise, i) => {
+                const suggestion = suggestProgression(
+                  exercise,
+                  lastPerformance(state.sessions, profile.id, exercise),
+                );
+                return (
+                  <View
+                    key={exercise.id}
+                    style={[
+                      s.exerciseRow,
+                      i < routine.exercises.length - 1 && {
+                        borderBottomWidth: 1,
+                        borderColor: c.border,
+                      },
+                    ]}
+                  >
+                    <View style={[s.exerciseIndex, ri % 2 === 1 && { backgroundColor: c.roseSoft }]}>
+                      <T
+                        style={{
+                          fontFamily: f.bold,
+                          fontSize: 12,
+                          color: c.muted,
+                        }}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </T>
+                    </View>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <T style={{ fontFamily: f.bold, fontSize: 15 }}>{exercise.name}</T>
+                      <T muted style={{ fontSize: 12 }}>
+                        {exercise.sets} × {exercise.holdSeconds
+                          ? exercise.holdSeconds.join("–") + " s"
+                          : `${exercise.minReps}–${exercise.maxReps} reps`} · {exercise.restSeconds} s de descanso
+                      </T>
+                    </View>
+                    {!exercise.holdSeconds && suggestion.weight > 0 && <T style={{ fontFamily: f.bold, fontSize: 13 }}>
+                      {numberLabel(suggestion.weight)}{" "}
+                      <T muted style={{ fontSize: 10 }}>
+                        {loadLabel(exercise)}
+                      </T>
+                    </T>}
+                  </View>
+                );
+              })}
+            </View>
+          )}
           {routine.sample && (
             <T muted style={{ fontSize: 10 }}>
               Rutina de ejemplo · adaptala a tu plan.
@@ -313,6 +288,7 @@ export function RoutinesScreen({
                   placeholder="Por ejemplo: Press de banca"
                   maxLength={150}
                 />
+                {!exercise.holdSeconds && <>
                 <T muted>
                   {loadLabel(exercise)}. {equipmentGuidance(exercise)}
                 </T>
@@ -346,6 +322,7 @@ export function RoutinesScreen({
                     {e.name} · {e.load.unit}
                   </Button>
                 ))}
+                </>}
                 <View style={shared.row}>
                   <NumberField
                     label="Series"
@@ -355,6 +332,7 @@ export function RoutinesScreen({
                     max={12}
                     integer
                   />
+                  {exercise.holdSeconds ? <T muted>{exercise.holdSeconds.join("–")} segundos por serie</T> : <>
                   <NumberField
                     label="Reps mín."
                     value={exercise.minReps}
@@ -371,8 +349,9 @@ export function RoutinesScreen({
                     max={100}
                     integer
                   />
+                  </>}
                 </View>
-                <View style={shared.row}>
+                {!exercise.holdSeconds && <View style={shared.row}>
                   <NumberField
                     label={`Carga inicial · ${loadLabel(exercise)}`}
                     value={exercise.initialWeight}
@@ -387,7 +366,7 @@ export function RoutinesScreen({
                     min={0.01}
                     max={100}
                   />
-                </View>
+                </View>}
                 <View style={shared.row}>
                   <NumberField
                     label="Descanso · segundos"
@@ -398,19 +377,19 @@ export function RoutinesScreen({
                     max={1800}
                     integer
                   />
-                  <NumberField
+                  {!exercise.holdSeconds && <NumberField
                     label="Reserva objetivo · RIR"
                     value={exercise.targetRir}
                     onChange={(targetRir) => patchExercise(i, { targetRir })}
                     max={10}
                     integer
-                  />
+                  />}
                 </View>
-                <T style={shared.helper}>
+                {!exercise.holdSeconds && <T style={shared.helper}>
                   RIR: cuántas repeticiones más sentís que podrías hacer al
                   terminar una serie. Es una condición para sugerir una subida
                   de carga.
-                </T>
+                </T>}
                 <Field
                   label="Notas (opcional)"
                   value={exercise.notes}
@@ -451,10 +430,20 @@ export function RoutinesScreen({
   );
 }
 const s = StyleSheet.create({
+  detailsButton: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    borderRadius: 28,
+    backgroundColor: c.greenSoft,
+  },
   routineTitle: {
     fontFamily: f.display,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 21,
+    lineHeight: 26,
     letterSpacing: -0.5,
   },
   exerciseRow: {
@@ -464,9 +453,9 @@ const s = StyleSheet.create({
     alignItems: "center",
   },
   exerciseIndex: {
-    backgroundColor: c.background,
-    borderRadius: 10,
-    width: 31,
+    backgroundColor: c.greenPale,
+    borderRadius: 17,
+    width: 34,
     height: 34,
     alignItems: "center",
     justifyContent: "center",

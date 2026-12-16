@@ -1,3 +1,4 @@
+import { Pet } from '../ui/Pet';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Text as SvgText } from 'react-native-svg';
@@ -7,7 +8,6 @@ import { completedSets, sessionVolume, suggestProgression } from '../domain/trai
 import {
   Badge,
   Card,
-  Empty,
   Heading,
   Icon,
   SectionTitle,
@@ -120,7 +120,7 @@ export function ProgressScreen() {
     ...new Map(
       sessions.flatMap((session) =>
         session.exercises
-          .filter((e) => e.sets.some((set) => set.done))
+          .filter((e) => !e.exercise.holdSeconds && e.sets.some((set) => set.done))
           .map((e) => [e.exercise.id, e.exercise] as const),
       ),
     ).values(),
@@ -145,39 +145,33 @@ export function ProgressScreen() {
   const realSessions = sessions.filter((session) => !session.sample);
   return (
     <View style={shared.page}>
-      <Heading
-        eyebrow="Todo lo que venís construyendo"
-        subtitle="Los pequeños avances también merecen verse."
-      >
-        Mirá hasta{'\n'}dónde llegaste.
-      </Heading>
+      <Heading>Historial</Heading>
       <View style={s.stats}>
         <Card style={s.stat}>
           <Icon name="barbell-outline" color={c.green} />
           <T style={s.statNumber}>{realSessions.length}</T>
           <T muted style={{ fontSize: 11 }}>
-            sesiones propias
+            sesiones
           </T>
         </Card>
         <Card style={s.stat}>
-          <Icon name="layers-outline" color={c.lilacInk} />
+          <Icon name="layers-outline" color={c.roseInk} />
           <T style={s.statNumber}>
             {realSessions.reduce((sum, session) => sum + completedSets(session), 0)}
           </T>
           <T muted style={{ fontSize: 11 }}>
-            series registradas
+            series
           </T>
         </Card>
       </View>
       {!sessions.length ? (
-        <Empty
-          icon="stats-chart-outline"
-          title="Tu historia empieza con una serie"
-          detail="Cuando guardes un entrenamiento, vas a ver tu evolución acá."
-        />
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <Pet size={150} mood="rest" />
+          <T muted style={{ textAlign: 'center' }}>Acá vas a ver tus entrenamientos.</T>
+        </View>
       ) : (
         <>
-          <SectionTitle>Tu fuerza, sesión a sesión</SectionTitle>
+          <SectionTitle>Progreso</SectionTitle>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -227,7 +221,7 @@ export function ProgressScreen() {
               </T>
             )}
           </Card>
-          <SectionTitle>Tu historial</SectionTitle>
+          <SectionTitle>Sesiones</SectionTitle>
           {sessions.map((session) => (
             <Pressable
               key={session.id}
@@ -296,7 +290,8 @@ export function ProgressScreen() {
                           Serie {i + 1}
                         </T>
                         <T style={{ fontSize: 13 }}>
-                          {numberLabel(set.weight)} kg × {set.reps} reps · RIR {set.rir ?? '—'}
+                          {set.seconds !== undefined ? `${set.seconds} s` :
+                            `${numberLabel(set.weight)} kg × ${set.reps} reps · RIR ${set.rir ?? '—'}`}
                         </T>
                       </View>
                     ))

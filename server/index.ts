@@ -184,7 +184,7 @@ const server = createServer(async (req, res) => {
       if (inflight.size) {
         json(res, 429, {
           error:
-            "Mimo está respondiendo otra consulta. Esperá un momento y probá de nuevo.",
+            "Copito está respondiendo otra consulta. Esperá un momento y probá de nuevo.",
         });
         return;
       }
@@ -269,7 +269,7 @@ const server = createServer(async (req, res) => {
 });
 server.listen(port, host, () =>
   console.log(
-    `SHIM-SHIM · Mimo/${provider.provider}: http://${host}:${port} · modelo ${model}`,
+    `SHIM-SHIM · Copito/${provider.provider}: http://${host}:${port} · modelo ${model}`,
   ),
 );
 server.on("error", (error) => {

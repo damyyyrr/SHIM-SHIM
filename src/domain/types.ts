@@ -26,6 +26,7 @@ export type Profile = {
   nutritionTargets: Nutrition;
 };
 export type Exercise = {
+  holdSeconds?: [number, number];
   equipment?: import("./equipment-training").EquipmentLink;
   id: string;
   name: string;
@@ -47,6 +48,7 @@ export type Routine = {
   sample?: boolean;
 };
 export type WorkoutSet = {
+  seconds?: number;
   id: string;
   weight: number;
   reps: number;

@@ -16,6 +16,8 @@ const nutrition = z.object({
 });
 const exercise = z
   .object({
+    holdSeconds: z.tuple([z.number().int().min(1), z.number().int().max(3600)])
+      .refine(([min, max]) => min <= max).optional(),
     equipment: equipmentLinkSchema.optional(),
     id: z.string().min(1),
     name: z.string().min(1).max(150),
@@ -53,6 +55,7 @@ const session = z.object({
               id: z.string().min(1),
               weight: finite.min(0).max(1000),
               reps: z.number().int().min(1).max(100),
+              seconds: z.number().int().min(1).max(3600).optional(),
               rir: z.number().int().min(0).max(10).nullable(),
               done: z.boolean(),
             }),

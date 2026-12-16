@@ -39,7 +39,7 @@ export function applyChangeSet(state: AppState, change: ChangeSet): AppState {
     const existing = entityValue(next, patch);
     if (!same(existing, patch.before))
       throw new Error(
-        "Los datos cambiaron desde la propuesta. Pedile a Mimo que la actualice.",
+        "Los datos cambiaron desde la propuesta. Pedile a Copito que la actualice.",
       );
     if (patch.collection === "activeSessions") {
       if (patch.id !== change.profileId)

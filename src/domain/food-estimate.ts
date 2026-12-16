@@ -35,7 +35,7 @@ export function estimateFood(raw: unknown, now = new Date()) {
       provider: "estimate",
       recordId: key,
       retrievedAt: now.toISOString(),
-      attribution: "Estimación de Mimo a partir de tu descripción",
+      attribution: "Estimación de Copito a partir de tu descripción",
       license: "Registro personal",
       assumptions: input.assumptions,
       estimateItems: input.items,

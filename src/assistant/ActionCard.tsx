@@ -228,7 +228,7 @@ export function ForecastCards({ forecasts }: { forecasts: Forecast[] }) {
           <View style={[shared.row, { flexWrap: "wrap", gap: 6 }]}>
             <Badge
               background={item.basis === "ready" ? c.greenSoft : c.yellowSoft}
-              color={item.basis === "ready" ? c.green : "#876D39"}
+              color={item.basis === "ready" ? c.green : c.ochre}
             >
               {item.basis === "ready"
                 ? "Podés evaluarlo en la próxima sesión"
@@ -288,7 +288,7 @@ export function ActionCard({
           gap: 12,
           padding: 15,
           borderRadius: 16,
-          backgroundColor: c.lilacSoft,
+          backgroundColor: c.roseSoft,
         }}
       >
         <T style={{ fontFamily: f.bold }}>En qué nos apoyamos</T>
@@ -349,7 +349,7 @@ export function ActionCard({
     <View
       style={[
         s.change,
-        pending && { backgroundColor: c.yellowSoft, borderColor: "#E7DDC3" },
+        pending && { backgroundColor: c.yellowSoft, borderColor: c.border },
       ]}
     >
       <View style={shared.row}>
@@ -361,7 +361,7 @@ export function ActionCard({
                 ? "checkmark-circle"
                 : "return-up-back-outline"
           }
-          color={pending ? "#907445" : c.green}
+          color={pending ? c.ochre : c.green}
           size={18}
         />
         <T style={{ fontFamily: f.bold, fontSize: 13, flex: 1 }}>
