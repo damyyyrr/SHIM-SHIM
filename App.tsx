@@ -443,10 +443,7 @@ function Shell() {
               style={{ width: "100%", maxWidth: 920, alignSelf: "center" }}
             >
               {page === "home" && (
-                <HomeScreen
-                  navigate={navigate}
-                  onProfile={() => setProfileOpen(true)}
-                />
+                <HomeScreen navigate={navigate} />
               )}
               {page === "routines" && <RoutinesScreen onStart={start} />}
               {page === "workout" && (

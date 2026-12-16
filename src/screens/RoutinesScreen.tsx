@@ -213,11 +213,6 @@ export function RoutinesScreen({
               })}
             </View>
           )}
-          {routine.sample && (
-            <T muted style={{ fontSize: 10 }}>
-              Rutina de ejemplo · adaptala a tu plan.
-            </T>
-          )}
         </Card>
       ))}
       <Sheet

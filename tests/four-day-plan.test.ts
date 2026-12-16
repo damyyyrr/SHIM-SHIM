@@ -41,8 +41,8 @@ test("upgrading removes only the owner's old templates and keeps recent loads, w
   const migrated = migrateTrainingPlan(parseState(JSON.stringify(state)));
   assert.equal(migrated.activeProfileId, "partner");
   assert.deepEqual(migrated.profiles[1], state.profiles[1]);
-  assert.deepEqual(migrated.routines.slice(2), [...others, personal]);
-  assert.deepEqual(migrated.sessions, state.sessions);
+  assert.deepEqual(migrated.routines.slice(2), [personal]);
+  assert.deepEqual(migrated.sessions, state.sessions.filter(s => !s.sample));
   assert.deepEqual(migrated.activeSessions, state.activeSessions);
   const press = migrated.routines[0].exercises.find(e => e.name === "Leg Press")!;
   assert.equal(press.initialWeight, 54);

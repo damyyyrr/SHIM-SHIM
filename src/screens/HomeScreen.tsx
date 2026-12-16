@@ -23,10 +23,8 @@ export type Destination =
 
 export function HomeScreen({
   navigate,
-  onProfile,
 }: {
   navigate: (page: Destination) => void;
-  onProfile: () => void;
 }) {
   const { state, profile, activeSession, begin } = useApp();
   const { width } = useWindowDimensions();
@@ -197,27 +195,6 @@ export function HomeScreen({
           <Icon name="chevron-forward" color={c.green} />
         </Card>
       </Pressable>
-      {state.sessions.some(
-        (session) => session.profileId === profile.id && session.sample,
-      ) && (
-        <View
-          style={[shared.row, { justifyContent: "center", flexWrap: "wrap" }]}
-        >
-          <Icon name="leaf-outline" size={13} color={c.muted} />
-          <T muted style={{ fontSize: 12 }}>
-            Estás explorando con datos de ejemplo.
-          </T>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onProfile}
-            style={{ minHeight: 44, justifyContent: "center" }}
-          >
-            <T style={{ color: c.green, fontSize: 12, fontFamily: f.bold }}>
-              Hacerlo mío →
-            </T>
-          </Pressable>
-        </View>
-      )}
     </View>
   );
 }

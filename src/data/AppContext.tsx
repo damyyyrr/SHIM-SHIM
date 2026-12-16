@@ -55,7 +55,6 @@ type Store = {
   removeMeal: (id: string) => void;
   addMessages: (messages: ChatMessage[]) => void;
   importState: (raw: string) => void;
-  clearExamples: () => void;
   reload: () => void;
   retrySave: () => void;
   commitAssistantTurn: (response: AssistantResponse, profileId: string) => void;
@@ -344,12 +343,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLoadError(null);
       setReady(true);
     },
-    clearExamples: () =>
-      setState((current) => ({
-        ...current,
-        routines: current.routines.filter((r) => !r.sample),
-        sessions: current.sessions.filter((s) => !s.sample),
-      })),
   };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

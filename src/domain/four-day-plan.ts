@@ -59,6 +59,15 @@ export function hasPlan(state: AppState) {
     r.profileId === state.activeProfileId && r.id === routineId(state.activeProfileId, t)));
 }
 
+export function planDays(state: AppState) {
+  const profileId = state.activeProfileId;
+  return templates.flatMap(template => {
+    const routine = state.routines.find(r => !r.sample && r.profileId === profileId &&
+      r.id === routineId(profileId, template));
+    return routine ? [{ key: template.key, exercises: routine.exercises }] : [];
+  });
+}
+
 function installPlan(state: AppState, profileId: string): AppState {
   const old = state.routines.filter(r => isPreviousPlan(r, profileId));
   const previous = old.flatMap(r => r.exercises);
@@ -110,10 +119,20 @@ export function addPlan(state: AppState) {
 // Once the old IDs are gone, subsequent loads respect edits and deletions.
 export function migrateTrainingPlan(state: AppState) {
   const owner = state.routines.filter(r => r.profileId === "me");
-  return owner.some(r => isPreviousPlan(r, "me")) ||
+  const upgraded = owner.some(r => isPreviousPlan(r, "me")) ||
     (owner.length > 0 && owner.every(r => r.sample))
     ? installPlan(state, "me")
     : state;
+  // Remove legacy demo data only after identifying sample-only installations.
+  // Real sessions can refer to a demo or deleted routine and remain valid.
+  return {
+    ...upgraded,
+    routines: upgraded.routines.filter(r => !r.sample),
+    sessions: upgraded.sessions.filter(s => !s.sample),
+    activeSessions: Object.fromEntries(
+      Object.entries(upgraded.activeSessions).filter(([, s]) => !s.sample),
+    ),
+  };
 }
 
 export function newTrainingState(): AppState {
