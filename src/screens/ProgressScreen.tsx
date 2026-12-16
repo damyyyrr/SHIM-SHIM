@@ -198,7 +198,7 @@ export function ProgressScreen() {
           </>
         ) : (
           <View style={{ alignItems: 'center', gap: 8, paddingBottom: 10 }}>
-            <Pet size={138} mood="rest" />
+            <Pet size={138} mood="rest" interactive />
             <T muted style={{ textAlign: 'center', fontSize: 15 }}>
               {!selected ? 'Agregá tu rutina A/B en Entrenar.' :
                 !sessions.length ? 'Guardá tu primera sesión para ver tu progreso.' :

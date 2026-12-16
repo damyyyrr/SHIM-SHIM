@@ -88,7 +88,7 @@ export function WorkoutScreen({
     return (
       <View style={shared.page}>
         <View style={{ alignItems: "center", paddingTop: 15, gap: 14 }}>
-          <Pet size={165} mood="celebrate" />
+          <Pet size={165} mood="celebrate" interactive />
           <T accessibilityRole="header" style={shared.title}>¡Sesión guardada!</T>
         </View>
         <Card>
@@ -218,7 +218,7 @@ export function WorkoutScreen({
           <T style={{ color: c.green, fontFamily: f.bold }}>Ejercicio {index + 1} de {session.exercises.length}</T>
           <Icon name="chevron-down" size={16} color={c.green} />
         </View>
-        <Pet size={58} mood={remaining > 0 ? "drink" : "train"} />
+        <Pet size={58} mood={remaining > 0 ? "drink" : "train"} completed={doneCount} />
       </Pressable>
       <Sheet visible={choosing} title="Ejercicios" onClose={() => setChoosing(false)}>
         {session.exercises.map((exercise, i) => (

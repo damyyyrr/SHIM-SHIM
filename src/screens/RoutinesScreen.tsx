@@ -138,7 +138,7 @@ export function RoutinesScreen({
                 {routine.exercises.length} ejercicios · {routine.exercises.reduce((n, e) => n + e.sets, 0)} series
               </T>
             </Pressable>
-            <Pet size={76} mood={ri % 2 ? "drink" : "train"} />
+            <Pet size={76} mood={ri % 2 ? "drink" : "train"} interactive />
           </View>
           <View style={shared.row}>
             {!activeSession && (

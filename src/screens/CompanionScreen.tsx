@@ -250,7 +250,7 @@ export function CompanionScreen({
                   </T>
                 </View>
                 <View style={s.welcomePet}>
-                  <Pet size={compact ? 108 : 152} mood={mode === "food" ? "food" : "happy"} />
+                  <Pet size={compact ? 108 : 152} mood={mode === "food" ? "food" : "happy"} interactive />
                 </View>
               </View>
               <T style={s.introCopy}>
