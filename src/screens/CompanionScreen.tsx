@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useApp } from "../data/AppContext";
-import { ChatMessage, goalLabel, id } from "../domain/types";
+import { ChatMessage, id } from "../domain/types";
 import { askAssistant, connectionStatus } from "../assistant/client";
 import {
   AssistantAction,
@@ -20,7 +20,7 @@ import {
 } from "../assistant/types";
 import { ActionCard } from "../assistant/ActionCard";
 import { ConnectionSheet } from "../assistant/ConnectionSheet";
-import { Badge, Icon, shared, T } from "../ui/components";
+import { Icon, IconButton, shared, T } from "../ui/components";
 import { Pet } from "../ui/Pet";
 import { colors as c, fonts as f } from "../ui/theme";
 import { Destination } from "./HomeScreen";
@@ -30,39 +30,33 @@ const prompts = [
   {
     icon: "trending-up-outline" as const,
     title: "¿Cuándo subo el peso?",
-    detail: "Revisemos mi rutina y mi historial",
     text: "En base a mi rutina y a mi historial, ¿cuándo aproximadamente debería aumentar el peso en mis ejercicios? Explicame qué me falta y qué es solo una estimación.",
   },
   {
     icon: "barbell-outline" as const,
     title: "Hoy tengo 40 minutos",
-    detail: "Preparemos una sesión más corta",
     text: "Hoy tengo 40 minutos. Revisá mi plan y proponeme una sesión más corta solo para hoy. Preguntame la rutina y las prioridades si falta definirlas.",
   },
   {
     icon: "create-outline" as const,
     title: "¿Cómo viene mi semana?",
-    detail: "Constancia, esfuerzo y próximos pasos",
     text: "Revisá mis últimas siete jornadas de entrenamiento real. ¿Qué viene bien y qué falta registrar? No cambies mi plan.",
   },
 ];
 const foodPrompts = [
   {
-    icon: "search-outline" as const,
-    title: "Busquemos un producto",
-    detail: "Marca, presentación y valores",
-    text: "Quiero buscar un alimento para registrar. Preguntame cuál es.",
+    icon: "restaurant-outline" as const,
+    title: "Estimar arroz con pollo",
+    text: "¿Cuántas calorías y macros tendría un plato mediano de arroz con pollo? Estimá una porción habitual sin registrarlo.",
   },
   {
     icon: "calculator-outline" as const,
-    title: "¿Cuánto fue mi porción?",
-    detail: "Paquete, gramos o porciones",
-    text: "Quiero calcular las calorías de lo que comí. Preguntame el alimento y la cantidad que falta.",
+    title: "Estimar dos tostadas con queso",
+    text: "¿Cuántas calorías y macros tendrían dos tostadas con queso y un café? Usá porciones habituales y no lo registres.",
   },
   {
     icon: "restaurant-outline" as const,
     title: "Revisemos lo de hoy",
-    detail: "Comidas y cantidades registradas",
     text: "Mostrame las comidas que registré hoy, sin agregar ni cambiar nada.",
   },
 ];
@@ -162,7 +156,7 @@ export function CompanionScreen({
         provider: current?.provider,
         model: response.model,
         models: current?.models ?? [response.model],
-        message: "Mimo está conectado.",
+        message: "Copito está conectado.",
       }));
       for (const action of response.actions)
         if (action.effect) await onEffect(action.effect);
@@ -208,14 +202,15 @@ export function CompanionScreen({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={[s.rail, { paddingHorizontal: compact ? 20 : 38 }]}>
+        <IconButton icon="chevron-back" label="Volver" onPress={() => navigate(mode === "food" ? "meals" : "home")} />
         <View style={[shared.row, { flex: 1, minWidth: 0 }]}>
           <View
             style={[
               s.dot,
-              { backgroundColor: status?.connected ? "#71956B" : "#B3A480" },
+              { backgroundColor: status?.connected ? c.green : c.ochre },
             ]}
           />
-          <T style={{ fontFamily: f.medium, fontSize: 12 }}>Mimo</T>
+          <T style={{ fontFamily: f.medium, fontSize: 12 }}>Copito</T>
           <T muted numberOfLines={1} style={{ fontSize: 11, flexShrink: 1 }}>
             {status?.connected
               ? status.provider === "ollama"
@@ -228,7 +223,7 @@ export function CompanionScreen({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Configurar conexión de Mimo"
+          accessibilityLabel="Configurar conexión de Copito"
           onPress={() => setConnectionOpen(true)}
           style={s.connection}
         >
@@ -250,54 +245,19 @@ export function CompanionScreen({
             <View style={s.welcome}>
               <View style={s.intro}>
                 <View style={{ flex: 1, gap: 12 }}>
-                  <Badge icon="sparkles-outline">
-                    {mode === "food"
-                      ? "TUS COMIDAS, SIN COMPLICARTE"
-                      : "TU COACH, A TU RITMO"}
-                  </Badge>
-                  <T
-                    accessibilityRole="header"
-                    style={[
-                      s.title,
-                      compact && { fontSize: 33, lineHeight: 38 },
-                    ]}
-                  >
-                    {mode === "food" ? (
-                      <>¿Qué comiste?{"\n"}Lo anotamos juntos.</>
-                    ) : (
-                      <>Entrenemos con sentido.{"\n"}Un paso a la vez.</>
-                    )}
+                  <T accessibilityRole="header" style={[s.title, compact && { fontSize: 27, lineHeight: 32 }]}>
+                    {mode === "food" ? "¿Qué comiste?" : "¿Te ayudo?"}
                   </T>
                 </View>
                 <View style={s.welcomePet}>
-                  <Pet size={compact ? 92 : 132} />
+                  <Pet size={compact ? 108 : 152} mood={mode === "food" ? "food" : "happy"} interactive />
                 </View>
               </View>
               <T style={s.introCopy}>
                 {mode === "food"
-                  ? "Decime el alimento y cuánto comiste. Buscamos sus valores y te muestro de dónde sale el cálculo."
-                  : "Revisemos tu progreso, adaptemos una sesión o preparemos cambios para tu plan. Vos elegís qué aplicar."}
+                  ? "Decí «comí» para registrar o preguntá para estimar."
+                  : "Elegí una pregunta o escribime."}
               </T>
-              <View
-                style={[shared.row, { gap: 7, flexWrap: "wrap", marginTop: 3 }]}
-              >
-                <Badge background={c.lilacSoft} color={c.lilacInk}>
-                  {goalLabel(profile.goal)}
-                </Badge>
-                <T muted style={{ fontSize: 11 }}>
-                  {mode === "food" ? (
-                    "Producto, cantidad y fuente"
-                  ) : (
-                    <>
-                      {
-                        state.routines.filter((r) => r.profileId === profile.id)
-                          .length
-                      }{" "}
-                      rutinas en tu plan
-                    </>
-                  )}
-                </T>
-              </View>
               <View style={{ gap: 9, marginTop: 16 }}>
                 {(mode === "food" ? foodPrompts : prompts).map((prompt) => (
                   <Pressable
@@ -319,9 +279,7 @@ export function CompanionScreen({
                       <T style={{ fontFamily: f.bold, fontSize: 14 }}>
                         {prompt.title}
                       </T>
-                      <T muted style={{ fontSize: 11 }}>
-                        {prompt.detail}
-                      </T>
+
                     </View>
                     <Icon name="arrow-up-outline" size={17} color={c.green} />
                   </Pressable>
@@ -333,11 +291,11 @@ export function CompanionScreen({
                   onPress={() => setConnectionOpen(true)}
                   style={s.setup}
                 >
-                  <Icon name="cloud-outline" color={c.lilacInk} size={18} />
-                  <T style={{ fontSize: 12, color: c.lilacInk, flex: 1 }}>
-                    Revisemos la conexión de Mimo.
+                  <Icon name="cloud-outline" color={c.roseInk} size={18} />
+                  <T style={{ fontSize: 12, color: c.roseInk, flex: 1 }}>
+                    Revisemos la conexión de Copito.
                   </T>
-                  <Icon name="arrow-forward" size={15} color={c.lilacInk} />
+                  <Icon name="arrow-forward" size={15} color={c.roseInk} />
                 </Pressable>
               )}
             </View>
@@ -353,7 +311,7 @@ export function CompanionScreen({
                   <T
                     style={{ fontFamily: f.bold, fontSize: 11, color: c.green }}
                   >
-                    Mimo
+                    Copito
                   </T>
                 </View>
               )}
@@ -399,7 +357,7 @@ export function CompanionScreen({
               <View style={{ flex: 1 }}>
                 <T style={{ fontSize: 13, fontFamily: f.medium }}>
                   {elapsed < 20
-                    ? "Mimo está revisando tu pedido…"
+                    ? "Copito está revisando tu pedido…"
                     : "Sigo trabajando con tu plan…"}
                 </T>
                 <T muted style={{ fontSize: 11 }}>
@@ -428,13 +386,13 @@ export function CompanionScreen({
           <View style={s.composer}>
             <TextInput
               ref={input}
-              accessibilityLabel="Mensaje para Mimo"
+              accessibilityLabel="Mensaje para Copito"
               placeholder={
                 messages.length
                   ? "Seguimos por acá…"
                   : mode === "food"
-                    ? "Comí medio paquete de…"
-                    : "Mimo, quiero cambiar mi rutina…"
+                    ? "Comí dos tostadas con queso y un café…"
+                    : "Copito, quiero cambiar mi rutina…"
               }
               placeholderTextColor={c.muted}
               value={draft}
@@ -471,37 +429,6 @@ export function CompanionScreen({
               }}
             />
           )}
-          <View style={s.shortcuts}>
-            {[
-              {
-                label: "Mi plan",
-                icon: "barbell-outline" as const,
-                page: "routines" as const,
-              },
-              {
-                label: "Comidas",
-                icon: "restaurant-outline" as const,
-                page: "meals" as const,
-              },
-              {
-                label: "Historial",
-                icon: "stats-chart-outline" as const,
-                page: "progress" as const,
-              },
-            ].map((item) => (
-              <Pressable
-                key={item.page}
-                accessibilityRole="button"
-                onPress={() => navigate(item.page)}
-                style={s.shortcut}
-              >
-                <Icon name={item.icon} size={14} color={c.muted} />
-                <T muted style={{ fontSize: 11 }}>
-                  {item.label}
-                </T>
-              </Pressable>
-            ))}
-          </View>
         </View>
       </View>
       <ConnectionSheet
@@ -554,7 +481,7 @@ const s = StyleSheet.create({
     borderRadius: 19,
     borderWidth: 1,
     borderColor: c.border,
-    backgroundColor: "#FCFDF9",
+    backgroundColor: c.paper,
     minHeight: 77,
   },
   promptIcon: {
@@ -571,7 +498,7 @@ const s = StyleSheet.create({
     gap: 9,
     padding: 14,
     borderRadius: 15,
-    backgroundColor: c.lilacSoft,
+    backgroundColor: c.roseSoft,
   },
   message: {
     maxWidth: "100%",
@@ -610,7 +537,7 @@ const s = StyleSheet.create({
     backgroundColor: c.paper,
     borderRadius: 23,
     borderWidth: 1,
-    borderColor: "#C7D4C6",
+    borderColor: c.sage,
   },
   input: {
     flex: 1,
@@ -629,17 +556,5 @@ const s = StyleSheet.create({
     backgroundColor: c.green,
     alignItems: "center",
     justifyContent: "center",
-  },
-  shortcuts: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 18,
-  },
-  shortcut: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    minHeight: 35,
   },
 });

@@ -19,7 +19,7 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   request.on("error", () => {
     res.writeHead(503, { "Content-Type": "application/json" });
     res.end(
-      JSON.stringify({ error: "Encendé el servidor de Mimo con npm run ai." }),
+      JSON.stringify({ error: "Encendé el servidor de Copito con npm run ai." }),
     );
   });
   req.pipe(request);

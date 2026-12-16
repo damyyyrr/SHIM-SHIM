@@ -34,11 +34,10 @@ export function ProfileSheet({
     profile,
     saveProfile,
     switchProfile,
-    clearExamples,
     importState,
   } = useApp();
   const [draft, setDraft] = useState<Profile>(profile);
-  const [mode, setMode] = useState<"edit" | "import" | "restore" | "clear">(
+  const [mode, setMode] = useState<"edit" | "import" | "restore">(
     "edit",
   );
   const [error, setError] = useState("");
@@ -90,11 +89,9 @@ export function ProfileSheet({
   const title =
     mode === "edit"
       ? "Tu espacio, a tu manera"
-      : mode === "clear"
-        ? "Empezar con mis datos"
-        : mode === "restore"
-          ? "Confirmar restauración"
-          : "Restaurar un respaldo";
+      : mode === "restore"
+        ? "Confirmar restauración"
+        : "Restaurar un respaldo";
   return (
     <Sheet
       visible={open}
@@ -324,38 +321,9 @@ export function ProfileSheet({
           >
             Restaurar un respaldo
           </Button>
-          {(state.sessions.some((s) => s.sample) ||
-            state.routines.some((r) => r.sample)) && (
-            <Button
-              variant="ghost"
-              icon="leaf-outline"
-              onPress={() => setMode("clear")}
-            >
-              Quitar los ejemplos y empezar
-            </Button>
-          )}
           <Badge background={c.background} color={c.muted}>
             SHIM-SHIM · Prototipo 0.1
           </Badge>
-        </>
-      ) : mode === "clear" ? (
-        <>
-          <T muted>
-            Quitaremos las rutinas y sesiones de ejemplo de todos los perfiles.
-            Las rutinas que editaste y tus registros propios se conservan.
-          </T>
-          <Button
-            variant="danger"
-            onPress={() => {
-              clearExamples();
-              setMode("edit");
-            }}
-          >
-            Quitar datos de ejemplo
-          </Button>
-          <Button variant="ghost" onPress={() => setMode("edit")}>
-            Volver
-          </Button>
         </>
       ) : mode === "import" ? (
         <>

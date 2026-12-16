@@ -70,7 +70,7 @@ export function CoachProfileEditor({
         maxLength={1500}
         onChangeText={(limitations) => onChange({ ...v, limitations })}
       />
-      <T style={shared.label}>Cómo querés que te hable Mimo</T>
+      <T style={shared.label}>Cómo querés que te hable Copito</T>
       <View style={[shared.row, { flexWrap: "wrap" }]}>
         {(["gentle", "direct", "technical"] as const).map((tone, i) => (
           <Button

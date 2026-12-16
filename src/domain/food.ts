@@ -2,6 +2,16 @@ import { z } from "zod";
 import type { MealEntry, Nutrition } from "./types";
 
 const value = z.number().finite().nonnegative().max(20000);
+export const foodEstimateItemSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150),
+    portion_description: z.string().trim().min(1).max(200),
+    quantity: z.number().finite().positive().max(100),
+    nutrition_per_portion: z
+      .object({ calories: value, protein: value, carbs: value, fat: value })
+      .strict(),
+  })
+  .strict();
 export const foodNutrientsSchema = z.object({
   calories: value.nullable(),
   protein: value.nullable(),
@@ -37,6 +47,8 @@ export const foodProductSchema = z.object({
   basis: z.enum(["100g", "100ml", "100unknown", "serving"]),
   nutrients: foodNutrientsSchema,
   source: z.object({
+    assumptions: z.array(z.string().trim().min(1).max(250)).max(8).optional(),
+    estimateItems: z.array(foodEstimateItemSchema).min(1).max(20).optional(),
     uncertainty: z
       .object({
         caloriesMin: z.number().finite().nonnegative(),

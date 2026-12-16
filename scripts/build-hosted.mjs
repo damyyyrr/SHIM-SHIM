@@ -7,8 +7,10 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
   ".css": "text/css",
   ".ttf": "font/ttf",
+  ".jpg": "image/jpeg",
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
@@ -28,6 +30,17 @@ async function collect(directory) {
     }
   }
 }
+const htmlPath = path.join(source, "index.html");
+const html = (await readFile(htmlPath, "utf8"))
+  .replace('lang="en"', 'lang="es-UY"')
+  .replace('<link rel="icon" href="/favicon.ico"/>', `
+    <link rel="icon" href="/shim-192.png">
+    <link rel="apple-touch-icon" href="/shim-192.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#475F36">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SHIM-SHIM">`);
+await writeFile(htmlPath, html);
 await collect(source);
 await writeFile(
   path.join(root, "worker", "assets.generated.ts"),

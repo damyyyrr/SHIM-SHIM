@@ -1,4 +1,6 @@
-# Evaluación · 02/12/2026
+# Evaluación histórica · 02/12/2026
+
+Actualización 03/12/2026: las entradas por código y fotos se retiraron por decisión de producto en #35. El flujo vigente es [comidas en lenguaje natural](food-chat.md). Los resultados de visión de este documento describen el experimento anterior, no funciones disponibles actualmente.
 
 La suite sin red verifica cálculos y cambios de estado. Las pruebas con Groq son optativas y consumen la cuota del proveedor. No incluyen información personal ni claves en sus resultados.
 
@@ -48,7 +50,7 @@ Cada llamada de plato usó aproximadamente 1.936 tokens de entrada y 373–469 d
 
 ## Reproducir y límites pendientes
 
-`npm test`, `npm run typecheck` y `npm run build:hosted` no requieren una consulta de IA. Para las pruebas reales: preparar las referencias con `python scripts/prepare-evaluation.py`, definir `RUN_LIVE_EVAL=1` y `EVAL_ARTIFACTS` apuntando a esa carpeta y ejecutar `node --import tsx scripts/evaluate-live.ts`. La clave se toma de `.env` exclusivamente en el proceso del servidor.
+Para validar el flujo vigente: `npm test`, `npm run typecheck`, `npm run build:hosted`. La prueba real de texto se ejecuta con `RUN_LIVE_EVAL=1` y `node --import tsx scripts/smoke-natural-food.ts`; consume cuota de Groq y usa datos sintéticos. Se retiraron los scripts de experimentación con fotos junto con esas funciones.
 
 Quedan pendientes pruebas en Android/iPhone físicos (permisos, cámara, micrófono, teclado y retorno desde segundo plano), evaluación con voz humana y etiquetas/platos propios, y el relevamiento de máquinas reales. La automatización del selector web de archivos se interrumpió y no permite dar por verificada la carga desde la interfaz; sí se verificó el procesamiento real de la etiqueta y el formulario de entrada. Los bundles web, Android e iOS se exportaron correctamente. Exportar bundles no equivale a instalar y probar un APK/IPA. La web privada permite usar IA desde ambos celulares; la versión nativa necesita una autenticación de backend compatible. No hay sincronización entre dispositivos.
 

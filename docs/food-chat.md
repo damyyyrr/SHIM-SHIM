@@ -1,18 +1,21 @@
-# Comidas con Mimo (issue #4)
+# Comidas en lenguaje natural · issue #35
 
-Desde Comidas → Registrar con Mimo se abre una conversación separada de la general y del resto de los perfiles. El servidor recibe `mode=food` y expone solo búsqueda, identificación, cálculo, diario, registro/corrección, propuesta de estimación, eliminación confirmada y deshacer. Un nombre de herramienta de entrenamiento enviado en este modo se rechaza aunque el modelo lo solicite.
+La conversación de Comidas recibe una descripción cotidiana. El asistente estima valores por porción, declara los supuestos y usa `estimate_food`; la app multiplica cantidades, suma nutrientes y conserva el desglose. No hay cámara, fotos, escaneo ni ingreso de códigos. Las herramientas de búsqueda de productos siguen disponibles internamente para compatibilidad, pero no forman parte del catálogo que usa este modo.
 
-Un identificador de producto solo permite consultar fuentes permitidas. `record_food` recupera la ficha, calcula la cantidad y produce un cambio validado. La IA no puede enviar nutrientes propios a ese comando. Corregir con `meal_id` conserva la copia de fuente original y reemplaza un registro, sin agregar otra comida. Las estimaciones se crean con otra herramienta y siempre quedan pendientes de aceptación; no se pueden presentar como productos verificados ni aplicar automáticamente.
+- Una pregunta o «no registres» calcula sin escribir, incluso si el modelo intenta aplicar un registro.
+- «Comí…», «almorcé…» o un pedido explícito registra una estimación con opción de deshacer.
+- Una descripción sin intención clara deja una propuesta pendiente de aceptar.
+- Si cambia un conteo de ingredientes, `revise_food_items` conserva sus valores por unidad y modifica solo los índices indicados. `correct_food_quantity` escala exclusivamente la comida completa cuando se pide explícitamente; no se puede usar tres porciones de toda la comida para representar tres tostadas. Si la composición es nueva, `estimate_food` recibe el `meal_id` existente. Conservan el ID y no duplican el registro.
+- «Lo de siempre», alias, favoritos y recetas reutilizan cantidades personales guardadas.
 
-Las fichas conservan sus limitaciones de datos, presentación y mercado. Hace falta aclarar el tamaño cuando el mensaje solo dice «un paquete». Los nutrientes desconocidos no se reemplazan por ceros. Consultar una cantidad muestra una tarjeta calculada, sin escribir. Las tarjetas de registro y propuesta permiten corregir cantidad, aceptar/descartar o deshacer según su estado.
+Las porciones habituales evitan pedir gramos exactos. Solo se pide una aclaración cuando la diferencia sería importante, por ejemplo paquete individual o grande, o cuántas porciones de pizza. Las cifras se muestran como aproximadas; no equivalen a etiqueta nutricional ni a prescripción. Se conservan fuentes y registros históricos, incluidos los creados por las funciones retiradas.
 
-El controlador informa al modelo qué cambios se aplicaron realmente. Leer una ficha o calcular no equivale a guardar, y el agente conserva las herramientas para completar una escritura solicitada. El turno se confirma en el cliente solo después de recibir y validar la respuesta completa. Las conversaciones anteriores sin modo se conservan como generales, sin copiarlas al contexto de alimentos.
+Una estimación completa devuelve un resumen generado desde los resultados de las herramientas. Esto evita una segunda llamada al modelo para repetir números y reduce el consumo de cuota. Consultas encadenadas, correcciones y recetas pueden requerir más llamadas.
 
-## Verificación
+## Validación
 
-- Pruebas offline de cálculo sin escritura, registro y corrección con fuente histórica, deshacer, estimaciones pendientes, herramientas fuera de alcance, aislamiento y fallos a mitad de turno.
-- `npm run test:food-chat` ejecuta casos sintéticos con Groq y Open Food Facts reales y consume sus cuotas; requiere el servidor local. `AI_SMOKE_URL` configura la URL y `FOOD_SMOKE_CASE=calculate` ejecuta solo el cálculo.
-- Prueba real de una cantidad desconocida: pidió aclaración y no produjo cambios. Consulta de 44 g de un producto identificado: usó la herramienta de cálculo y no escribió.
-- QA web en viewport de 390×844: registro de 44 g, corrección a 22 g, una única comida en el diario y total actualizado, con fuente visible. No sustituye pruebas físicas de Android/iPhone.
+`tests/natural-food.test.ts` cubre cálculo por ingredientes, supuestos, lectura sin escritura, registro, corrección de cantidad/composición, deshacer, respaldo, aislamiento y retiro de la ruta de imágenes. La suite completa también conserva las pruebas anteriores de fuentes y porciones.
 
-El inicio y la navegación global aún conservan la estructura del prototipo; su reorganización está en #6. Favoritos y recetas son parte de #5; cámara/etiquetas/voz tienen sus propios issues. No se incorporaron aquí ni se activaron proveedores pagos.
+La prueba real es optativa y consume cuota: iniciar el servidor y ejecutar `RUN_LIVE_EVAL=1 node --import tsx scripts/smoke-natural-food.ts` (en PowerShell, definir la variable con `$env:RUN_LIVE_EVAL='1'`). Usa comidas sintéticas y no envía registros personales.
+
+Resultado del 03/12/2026: pregunta informativa de arroz con pollo sin escritura; dos tostadas con queso y café registradas en una llamada; corrección a tres tostadas mediante consulta del diario y cambio de un ingrediente, conservando el café y el ID. La prueba inicial descubrió un escalado de toda la comida; se bloqueó ese uso y se agregó regresión específica. La suite completa pasó 89 pruebas y TypeScript. La interfaz se revisó para confirmar que ya no aparecen códigos ni fotos. Las cifras de IA son estimaciones de porciones asumidas, no una validación de exactitud nutricional.

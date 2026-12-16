@@ -78,7 +78,7 @@ export function Badge({
   return (
     <View style={[styles.badge, { backgroundColor: background }]}>
       {icon && <Icon name={icon} size={13} color={color} />}
-      <T style={{ color, fontFamily: f.bold, fontSize: 11 }}>{children}</T>
+      <T style={{ color, fontFamily: f.bold, fontSize: 12, lineHeight: 17, flexShrink: 1 }}>{children}</T>
     </View>
   );
 }
@@ -128,7 +128,7 @@ export function Button({
       ) : (
         <>
           {icon && <Icon name={icon} color={foreground} size={18} />}
-          <T style={{ fontFamily: f.bold, color: foreground, textAlign: 'center' }}>{children}</T>
+          <T style={{ color: foreground, textAlign: 'center', flexShrink: 1, fontSize: 15, fontFamily: f.rounded }}>{children}</T>
         </>
       )}
     </Pressable>
@@ -187,6 +187,7 @@ export function NumberField({
   label,
   value,
   onChange,
+  accessibilityLabel,
   min = 0,
   max = 1000,
   integer = false,
@@ -194,6 +195,7 @@ export function NumberField({
 }: {
   label: string;
   value: number;
+  accessibilityLabel?: string;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
@@ -232,6 +234,7 @@ export function NumberField({
     <View style={[{ flex: 1 }, style]}>
       <Field
         label={label}
+        accessibilityLabel={accessibilityLabel ?? label}
         value={draft}
         onChangeText={change}
         onBlur={commit}
@@ -263,7 +266,7 @@ export function SectionTitle({
           onPress={onAction}
           style={{ minHeight: 44, justifyContent: 'center' }}
         >
-          <T style={{ color: c.green, fontFamily: f.bold, fontSize: 12 }}>{action} →</T>
+          <T style={{ color: c.green, fontFamily: f.bold, fontSize: 13 }}>{action}</T>
         </Pressable>
       )}
     </View>
@@ -399,7 +402,7 @@ export function Meter({
   );
 }
 export const shared = StyleSheet.create({
-  page: { gap: 22, paddingBottom: 28 },
+  page: { gap: 18, paddingBottom: 28 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   title: { fontFamily: f.display, fontSize: 23, color: c.ink, letterSpacing: -0.5 },
@@ -409,20 +412,25 @@ export const shared = StyleSheet.create({
   error: { color: c.danger, fontSize: 13 },
 });
 const styles = StyleSheet.create({
-  text: { fontFamily: f.body, fontSize: 14, color: c.ink, lineHeight: 21 },
+  text: { fontFamily: f.body, fontSize: 16, color: c.ink, lineHeight: 23 },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   eyebrow: {
     fontFamily: f.bold,
-    fontSize: 10,
-    letterSpacing: 1.7,
+    fontSize: 12,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
-    color: c.muted,
+    color: c.roseInk,
   },
-  title: { fontFamily: f.display, fontSize: 36, lineHeight: 41, letterSpacing: -1.25 },
+  title: { fontFamily: f.display, fontSize: 34, lineHeight: 39, letterSpacing: -1, color: c.greenDark },
   card: {
     backgroundColor: c.paper,
-    borderRadius: 23,
-    padding: 22,
+    borderRadius: 26,
+    shadowColor: c.shadow,
+    shadowOpacity: 0.055,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 2,
+    padding: 18,
     gap: 14,
     borderWidth: 1,
     borderColor: c.border,
@@ -437,8 +445,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   button: {
-    borderRadius: 15,
-    paddingHorizontal: 18,
+    borderRadius: 28,
+    paddingHorizontal: 16,
     paddingVertical: 13,
     minHeight: 48,
     flexDirection: 'row',
@@ -458,7 +466,7 @@ const styles = StyleSheet.create({
     backgroundColor: c.background,
     borderWidth: 1,
     borderColor: c.border,
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 12,
     minHeight: 46,
     color: c.ink,
@@ -471,7 +479,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  sectionText: { fontFamily: f.rounded, fontSize: 19, letterSpacing: -0.35 },
+  sectionText: { flexShrink: 1, fontFamily: f.display, fontSize: 20, lineHeight: 25, letterSpacing: -0.5 },
   empty: { alignItems: 'center', gap: 12, paddingVertical: 30, paddingHorizontal: 12 },
   emptyIcon: {
     width: 58,
@@ -483,7 +491,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: '#20392E66',
+    backgroundColor: '#352D2466',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -495,7 +503,7 @@ const styles = StyleSheet.create({
     maxWidth: 560,
     maxHeight: '90%',
     overflow: 'hidden',
-    shadowColor: '#183022',
+    shadowColor: c.shadow,
     shadowOpacity: 0.16,
     shadowRadius: 30,
     elevation: 10,

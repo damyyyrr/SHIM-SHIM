@@ -71,7 +71,7 @@ export function FoodLibrary({ date }: { date: string }) {
         }),
       );
       setMessage(
-        `Agregué una porción de ${item.name}. Podés corregirla con Mimo.`,
+        `Agregué una porción de ${item.name}. Podés corregirla con Copito.`,
       );
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "No se pudo registrar.");
@@ -80,7 +80,7 @@ export function FoodLibrary({ date }: { date: string }) {
   return (
     <Card>
       <View style={shared.between}>
-        <T style={{ fontFamily: f.rounded, fontSize: 22 }}>Tus habituales</T>
+        <T style={{ fontFamily: f.rounded, fontSize: 19 }}>Favoritos</T>
         <Button
           variant="ghost"
           onPress={() => {
@@ -94,15 +94,9 @@ export function FoodLibrary({ date }: { date: string }) {
             setOpen(true);
           }}
         >
-          Crear receta
+          + Receta
         </Button>
       </View>
-      {!library.length && (
-        <T muted>
-          Guardá un producto con su porción o armá una receta con ingredientes
-          que ya registraste.
-        </T>
-      )}
       {library.map((item) => (
         <View
           key={item.id}

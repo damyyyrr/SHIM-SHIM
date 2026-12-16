@@ -77,7 +77,7 @@ export function createProvider(
   const chat: ChatModel = async (messages, signal, requestOptions) => {
     if (provider === "groq" && !config.GROQ_API_KEY)
       throw new Error(
-        "Falta configurar GROQ_API_KEY en el servidor para activar Mimo.",
+        "Falta configurar GROQ_API_KEY en el servidor para activar Copito.",
       );
     const converted = messages.map((message) =>
       message.role === "tool"

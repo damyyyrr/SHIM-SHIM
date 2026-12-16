@@ -1,3 +1,4 @@
+import { Pet } from "../ui/Pet";
 import React, { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useApp } from "../data/AppContext";
@@ -13,9 +14,9 @@ import {
   Badge,
   Button,
   Card,
-  Empty,
   Field,
   Heading,
+  Icon,
   IconButton,
   Meter,
   NumberField,
@@ -26,9 +27,6 @@ import {
 } from "../ui/components";
 import { colors as c, fonts as f } from "../ui/theme";
 import { FoodLibrary } from "./FoodLibrary";
-import { BarcodeFood } from "./BarcodeFood";
-import { LabelFood } from "./LabelFood";
-import { PlateFood } from "./PlateFood";
 
 export function MealsScreen({
   onTargets,
@@ -52,6 +50,9 @@ export function MealsScreen({
     (m) => m.profileId === profile.id && m.date === date,
   );
   const totals = nutritionTotals(entries);
+  const hasEstimates = entries.some(
+    (m) => m.food?.product.source.provider === "estimate",
+  );
   const target = profile.nutritionTargets;
   function changeDate(delta: number) {
     const day = new Date(`${date}T12:00:00`);
@@ -94,27 +95,22 @@ export function MealsScreen({
         });
   return (
     <View style={shared.page}>
-      <Heading
-        eyebrow="Un espacio para nutrirte"
-        subtitle="Tus comidas, sin complicarte el día."
-      >
-        Comer también{"\n"}es cuidarte.
+      <Heading right={<IconButton icon="options-outline" label="Objetivos de nutrición" onPress={onTargets} />}>
+        Comidas
       </Heading>
       {onAssistant && (
-        <Card style={{ backgroundColor: c.greenPale }}>
-          <T style={{ fontFamily: f.rounded, fontSize: 21 }}>
-            Contame qué comiste.
-          </T>
-          <T muted>
-            Buscamos el producto y calculamos tu porción. Si falta un dato, lo
-            revisamos juntos.
-          </T>
-          <Button icon="chatbubble-ellipses-outline" onPress={onAssistant}>
-            Registrar con Mimo
-          </Button>
-        </Card>
+        <Pressable accessibilityRole="button" accessibilityLabel="Registrar con Copito" onPress={onAssistant}>
+          <Card style={{ backgroundColor: c.greenPale, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Pet size={74} mood="food" />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontFamily: f.rounded, fontSize: 17 }}>Registrar con Copito</T>
+              <T muted style={{ fontSize: 13 }}>Estimá calorías y macros</T>
+            </View>
+            <Icon name="chevron-forward" size={18} color={c.green} />
+          </Card>
+        </Pressable>
       )}
-      <View style={shared.between}>
+      <View style={[shared.between, { flexWrap: "wrap" }]}>
         <View style={shared.row}>
           <IconButton
             icon="chevron-back"
@@ -128,17 +124,18 @@ export function MealsScreen({
             onPress={() => changeDate(1)}
           />
         </View>
-        <Button icon="add" onPress={startMeal}>
-          Registrar
+        <Button variant="primary" icon="add" onPress={startMeal}>
+          Agregar
         </Button>
       </View>
       <Card>
         <View style={shared.between}>
           <View>
             <T muted style={{ fontSize: 12 }}>
-              Energía registrada
+              Energía
             </T>
             <T style={s.calories}>
+              {hasEstimates ? "≈ " : ""}
               {numberLabel(totals.calories, 0)} <T muted>kcal</T>
             </T>
           </View>
@@ -157,21 +154,19 @@ export function MealsScreen({
               Tu referencia: {numberLabel(target.calories, 0)} kcal por día.
             </T>
           </>
-        ) : (
-          <T muted style={{ fontSize: 12 }}>
-            Podés registrar comidas sin contar con un objetivo diario.
-          </T>
-        )}
+        ) : null}
         <View style={s.macros}>
           {(
             [
               { key: "protein", label: "Proteína", color: c.green },
-              { key: "carbs", label: "Carbohidratos", color: c.lilacInk },
-              { key: "fat", label: "Grasas", color: "#A17D38" },
+              { key: "carbs", label: "Carbohidratos", color: c.roseInk },
+              { key: "fat", label: "Grasas", color: c.ochre },
             ] as const
           ).map((macro) => (
             <View key={macro.key} style={{ flex: 1, minWidth: 72, gap: 5 }}>
-              <T style={{ fontSize: 11, color: c.muted }}>{macro.label}</T>
+              <T accessibilityLabel={macro.label} style={{ fontSize: 12, color: c.muted }}>
+                {macro.key === "carbs" ? "Carbos" : macro.label}
+              </T>
               <T style={{ fontFamily: f.bold, fontSize: 17 }}>
                 {numberLabel(totals[macro.key], 0)}{" "}
                 <T muted style={{ fontSize: 10 }}>
@@ -194,31 +189,9 @@ export function MealsScreen({
             </View>
           ))}
         </View>
-        <Button
-          variant="ghost"
-          icon="options-outline"
-          onPress={onTargets}
-          style={{ alignSelf: "flex-start", paddingHorizontal: 0 }}
-        >
-          {target.calories ? "Editar mis objetivos" : "Definir mis objetivos"}
-        </Button>
       </Card>
-      <BarcodeFood date={date} />
-      <LabelFood date={date} />
-      <PlateFood date={date} />
-      <FoodLibrary date={date} />
-      <SectionTitle>Tu registro de {dateLabel.toLowerCase()}</SectionTitle>
-      {!entries.length ? (
-        <Card>
-          <Empty
-            icon="leaf-outline"
-            title="¿Qué comiste hoy?"
-            detail="Agregá una comida habitual o cargá los valores de su etiqueta."
-            action="Registrar mi primera comida"
-            onAction={startMeal}
-          />
-        </Card>
-      ) : (
+      {!!entries.length && <SectionTitle>Registro</SectionTitle>}
+      {!!entries.length && (
         MEAL_SLOTS.filter((group) =>
           entries.some((entry) => entry.slot === group),
         ).map((group) => (
@@ -235,6 +208,9 @@ export function MealsScreen({
                         ? `${numberLabel(entry.food.quantity.amount)} ${{ g: "g", ml: "ml", serving: "porciones", package: "paquetes" }[entry.food.quantity.unit]}`
                         : `${numberLabel(entry.portions)} ${entry.portions === 1 ? "porción" : "porciones"}`}{" "}
                       ·{" "}
+                      {entry.food?.product.source.provider === "estimate"
+                        ? "≈ "
+                        : ""}
                       {numberLabel(
                         entry.nutrition.calories * entry.portions,
                         0,
@@ -258,8 +234,13 @@ export function MealsScreen({
                         }{" "}
                         ·{" "}
                         {entry.food.product.source.provider === "estimate"
-                          ? "Estimación aceptada"
+                          ? "Estimación de Copito"
                           : entry.food.product.source.attribution}
+                      </T>
+                    )}
+                    {!!entry.food?.product.source.assumptions?.length && (
+                      <T muted style={{ fontSize: 13 }}>
+                        {entry.food.product.source.assumptions.join(" · ")}
                       </T>
                     )}
                     {entry.food?.product.source.uncertainty && (
@@ -284,22 +265,8 @@ export function MealsScreen({
           </Card>
         ))
       )}
-      <View
-        style={{
-          backgroundColor: c.yellowSoft,
-          padding: 18,
-          borderRadius: 18,
-          gap: 5,
-        }}
-      >
-        <T style={{ fontFamily: f.bold, fontSize: 13 }}>
-          Tu plan puede cambiar con vos
-        </T>
-        <T style={{ fontSize: 12, color: "#88744F" }}>
-          Elegí tus referencias diarias en tu perfil. Este prototipo registra lo
-          que ingresás; no calcula ni prescribe una dieta.
-        </T>
-      </View>
+      <FoodLibrary date={date} />
+      {hasEstimates && <T muted style={{ fontSize: 12 }}>Las cantidades de Copito son estimadas. Podés editarlas.</T>}
       <Sheet
         visible={open}
         title="Registrar una comida"
@@ -307,7 +274,7 @@ export function MealsScreen({
         footer={
           selected || custom ? (
             <Button icon="checkmark" onPress={save}>
-              Agregar a mi registro
+              Guardar
             </Button>
           ) : undefined
         }

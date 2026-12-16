@@ -35,6 +35,10 @@ export function suggestProgression(
     weight: exercise.initialWeight,
     reps: Array(exercise.sets).fill(exercise.minReps) as number[],
   };
+  if (exercise.holdSeconds) {
+    return { ...start, weight: 0, status: "start",
+      reason: `Sostené cada serie entre ${exercise.holdSeconds.join(" y ")} segundos. Registrá el tiempo que lograste.` };
+  }
   if (
     !previous ||
     !sameEquipment(exercise, previous.exercise) ||
@@ -132,6 +136,7 @@ export function startSession(
           id: id(),
           weight: suggestion.weight,
           reps: suggestion.reps[i],
+          ...(exercise.holdSeconds ? { seconds: exercise.holdSeconds[0] } : {}),
           rir: null,
           done: false,
         })),
